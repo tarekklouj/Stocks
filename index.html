@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Spectral:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mut:light-dark(#5d6170,#9a9db0);--line:light-dark(#e3e5ec,#262839);--card:light-dark(#f4f5f9,#151726);--acc:light-dark(#1d2bd8,#8790ff);--up:light-dark(#0a7d3e,#3ccf7f);--dn:light-dark(#c4251c,#ff6b5e);--warn:light-dark(#9a5800,#f0b44c)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mut:light-dark(#5d6170,#9a9db0);--line:light-dark(#e3e5ec,#262839);--card:light-dark(#f4f5f9,#151726);--acc:light-dark(#1d2bd8,#8790ff);--up:light-dark(#0a7d3e,#3ccf7f);--dn:light-dark(#c4251c,#ff6b5e);--warn:light-dark(#9a5800,#f0b44c);--on:light-dark(#fff,#0d0e18)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -32,22 +32,29 @@ input,select{font-size:16px;min-height:44px;border:1px solid var(--line);border-
 <body>
 
 <style>
-header{background:var(--acc);color:#fff}
-header .in{max-width:1240px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 18px calc(16px + env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-header h1{font-size:clamp(32px,5vw,44px);flex:1 1 auto}
-header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
-@media(max-width:600px){header h1{width:100%}header button{flex:1}}
-#st,#mk{font-size:14px;display:flex;align-items:center;gap:8px;width:100%}
-#st i,#mk i{width:10px;height:10px;border-radius:50%;background:#ffd34d;display:inline-block;flex:none}
-#st i.on,#mk i.on{background:#5dff9e;box-shadow:0 0 0 4px rgba(93,255,158,.25)}
+header{background:linear-gradient(160deg,#2a3cf2,#1d2bd8 45%,#141c9e);color:#fff}
+header .in{max-width:1240px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 14px calc(16px + env(safe-area-inset-left));display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 12px;align-items:center}
+header .logo{width:40px;height:40px;border-radius:11px;box-shadow:0 2px 8px rgba(0,0,0,.25);display:block}
+header h1{font-size:clamp(26px,4vw,40px)}
+header .bt{display:flex;gap:8px}
+header button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:12px;display:flex;align-items:center;gap:8px;padding:0 14px}
+header button svg{width:20px;height:20px;flex:none}
+@media(max-width:600px){header button span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}header button{width:44px;padding:0;justify-content:center}}
+.stat{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+#st,#mk{font-size:13px;display:flex;align-items:center;gap:7px;background:rgba(0,0,0,.18);border-radius:20px;padding:5px 12px;max-width:100%}
+#st span,#mk span{min-width:0}
+#st i,#mk i{width:8px;height:8px;border-radius:50%;background:#ffd34d;display:inline-block;flex:none}
+#st i.on,#mk i.on{background:#5dff9e;box-shadow:0 0 0 3px rgba(93,255,158,.25)}
 #mk i.off{background:rgba(255,255,255,.45)}
 </style>
 <header><div class="in">
+  <img class="logo" src="icon-192.png" alt="" onerror="this.style.display='none'">
   <h1>Radar boursier</h1>
-  <button id="bRef" type="button">Actualiser</button>
-  <button id="bKeys" type="button">Réglages</button>
-  <div id="mk"><i class="off"></i><span></span></div>
-  <div id="st"><i></i><span>Démarrage…</span></div>
+  <div class="bt">
+    <button id="bRef" type="button" aria-label="Actualiser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Actualiser</span></button>
+    <button id="bKeys" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Réglages</span></button>
+  </div>
+  <div class="stat"><div id="mk"><i class="off"></i><span></span></div><div id="st"><i></i><span>Démarrage…</span></div></div>
 </div></header>
 
 <style>
@@ -55,23 +62,25 @@ main{max-width:1240px;margin:auto;padding:20px 16px;display:grid;grid-template-c
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
 #off{grid-column:1/-1;background:var(--card);border-left:4px solid var(--mut);padding:12px 16px;border-radius:8px;font-size:15px;display:none}
 #demo{grid-column:1/-1;background:var(--card);border-left:4px solid var(--warn);padding:12px 16px;border-radius:8px;font-size:15px;display:none}
-aside form{display:flex;gap:8px;margin-bottom:12px}aside form input{flex:1}
-#top3{background:var(--card);border-radius:12px;padding:12px;margin-bottom:12px;display:grid;gap:6px}#top3 h3{font-size:22px;margin-bottom:2px}
-.tp{display:grid;grid-template-columns:24px minmax(0,1fr) 52px;gap:8px;align-items:center;text-align:left;width:100%;padding:8px 10px;background:var(--bg)}
+aside form{display:flex;gap:8px;margin-bottom:12px}aside form button{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}aside form input{flex:1}
+#top3{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 12%,var(--card)),var(--card));border-radius:16px;padding:14px;margin-bottom:12px;display:grid;gap:6px}#top3 h3{font-size:22px;margin-bottom:2px}
+.tp{display:grid;grid-template-columns:24px minmax(0,1fr) 52px;gap:8px;align-items:center;text-align:left;width:100%;padding:8px 10px;background:var(--bg);border:0;border-radius:12px}
 .tp .rk{font-weight:700;color:var(--acc);font-size:18px}.tp b{display:block}.tp small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #top3 p{margin:2px 0;font-size:13px}
-#pf{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:none}
+#pf{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:12px;display:none}
 #pf b{font-size:24px;display:block;font-variant-numeric:tabular-nums}#pf span{font-size:14px}
 .tools{display:flex;gap:8px;align-items:center;margin-bottom:10px;font-size:14px}.tools select{flex:1}
 #list{display:grid;gap:6px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto 52px;gap:10px;align-items:center;text-align:left;padding:10px 12px;width:100%;background:var(--bg)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 60px auto 52px;gap:10px;align-items:center;text-align:left;padding:10px 12px;width:100%;background:var(--bg);border-radius:14px;transition:border-color .15s,background .15s}
+.row:hover{background:var(--card)}.spk{width:60px;height:28px;display:block}
+@media(max-width:360px){.row{grid-template-columns:minmax(0,1fr) auto 52px}.spk{display:none}}
 .row[aria-current=true]{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}
 .row b{display:block;font-size:16px}.row small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .px{text-align:right;font-variant-numeric:tabular-nums;font-size:15px}
 .tag{font-size:11px;font-weight:600;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px;background:var(--card);color:var(--mut)}
-.tag.e{background:var(--warn);color:#fff}.tag.a{background:var(--acc);color:#fff}
-.pill{border-radius:8px;text-align:center;font-weight:700;padding:6px 0;font-size:15px;background:var(--card)}
-.pill.g{background:var(--up);color:#fff}.pill.o{background:var(--warn);color:#fff}
+.tag.e{background:var(--warn);color:#fff}.tag.a{background:var(--acc);color:var(--on)}
+.pill{border-radius:10px;text-align:center;font-weight:700;padding:6px 0;font-size:15px;background:var(--card)}
+.pill.g{background:var(--up);color:var(--on)}.pill.o{background:var(--warn);color:var(--on)}
 .flash{animation:fl .8s}@keyframes fl{from{background:color-mix(in srgb,var(--acc) 18%,transparent)}}
 </style>
 <main>
@@ -89,9 +98,11 @@ aside form{display:flex;gap:8px;margin-bottom:12px}aside form input{flex:1}
 #det{display:grid;gap:20px}
 .top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end}
 .top h2{font-size:clamp(32px,5vw,52px)}
-.top .nm{color:var(--mut);width:100%;font-size:15px}
+.top .nm{color:var(--mut);width:100%;font-size:15px;margin-top:-4px}
+.top:has(~.ic) .big,.top:has(~.ic) .chg{display:none}
 .big{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums}
-.verd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:16px 20px;border-radius:12px;background:var(--card)}
+.verd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:16px 20px;border-radius:16px;background:var(--card)}
+.verd.g{background:linear-gradient(135deg,color-mix(in srgb,var(--up) 16%,var(--card)),var(--card))}.verd.o{background:linear-gradient(135deg,color-mix(in srgb,var(--warn) 14%,var(--card)),var(--card))}.verd.r{background:linear-gradient(135deg,color-mix(in srgb,var(--dn) 12%,var(--card)),var(--card))}
 .verd .sc{font:700 44px/1 Inter,sans-serif;width:88px;height:88px;border-radius:50%;display:grid;place-items:center;border:6px solid var(--mut)}
 .verd.g .sc{border-color:var(--up);color:var(--up)}.verd.o .sc{border-color:var(--warn);color:var(--warn)}.verd.r .sc{border-color:var(--dn);color:var(--dn)}
 .verd h3{font-size:26px}.verd p{margin:4px 0 0;color:var(--mut);font-size:15px}
@@ -100,22 +111,22 @@ aside form{display:flex;gap:8px;margin-bottom:12px}aside form input{flex:1}
 .part{border-top:3px solid var(--line);padding-top:8px}
 .part span{font-size:13px;color:var(--mut)}.part b{display:block;font-size:22px}
 .bar{height:6px;background:var(--line);border-radius:3px;margin-top:6px}.bar i{display:block;height:100%;border-radius:3px;background:var(--acc)}
-.ic{background:var(--card);border-radius:12px;padding:14px 14px 8px}
+.ic{background:var(--card);border-radius:16px;padding:14px 14px 8px}
 .ic.full{position:fixed;inset:0;z-index:20;border-radius:0;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
 .ich{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;min-height:56px}.ich b{font-size:28px;font-variant-numeric:tabular-nums}.ich span{font-weight:600;font-variant-numeric:tabular-nums}.ich small{width:100%;color:var(--mut);font-size:13px}
 #cI{width:100%;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.rng{display:flex;gap:2px;align-items:center;margin-top:4px;overflow-x:auto}.rng button{min-height:38px;padding:0 10px;font-size:14px;border:0;background:transparent;border-radius:19px;flex:none;font-weight:600}.rng button[aria-pressed=true]{background:var(--acc);color:#fff}.rng .x{margin-left:auto;font-size:18px}
+.rng{display:flex;gap:2px;align-items:center;margin-top:4px;overflow-x:auto}.rng button{min-height:38px;padding:0 10px;font-size:14px;border:0;background:transparent;border-radius:19px;flex:none;font-weight:600}.rng button[aria-pressed=true]{background:var(--acc);color:var(--on)}.rng .x{margin-left:auto;font-size:18px}
 @media(max-width:420px){.rng button{padding:0 7px}.rng{gap:0}}
 .plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(max-width:600px){.plan{grid-template-columns:minmax(0,1fr)}}
-.plan div{border-radius:10px;padding:12px 14px;background:var(--card)}.plan span{font-size:13px;color:var(--mut);display:block}.plan b{font-size:20px;font-variant-numeric:tabular-nums}
-.per{display:flex;gap:6px;margin-bottom:8px}.per button{min-height:36px;padding:0 12px;font-size:14px}.per button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.plan div{border-radius:14px;padding:12px 14px;background:var(--card)}.plan span{font-size:13px;color:var(--mut);display:block}.plan b{font-size:20px;font-variant-numeric:tabular-nums}
+.per{display:flex;gap:6px;margin-bottom:8px}.per button{min-height:36px;padding:0 12px;font-size:14px}.per button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
 .chart{width:100%;display:block;touch-action:pan-y}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mut)}
 .legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
 h3.s{font-size:24px;margin-bottom:8px}
 .sigs{list-style:none;padding:0;margin:0;display:grid;gap:6px}
-.sigs li{padding:8px 12px 8px 36px;position:relative;background:var(--card);border-radius:8px;font-size:15px}
+.sigs li{padding:9px 12px 9px 36px;position:relative;background:var(--card);border-radius:12px;font-size:15px}
 .sigs li::before{position:absolute;left:12px;font-weight:700}
 .sigs .p::before{content:"+";color:var(--up)}.sigs .n::before{content:"−";color:var(--dn)}.sigs .z::before{content:"·";color:var(--mut)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
@@ -126,6 +137,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:6px 0;border
 .news{list-style:none;padding:0;margin:0;display:grid;gap:10px}.news a{color:var(--ink);font-weight:500;text-decoration:none}.news a:hover{text-decoration:underline}.news small{display:block;color:var(--mut);font-size:13px}
 .mine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mine label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 .mine .res{grid-column:1/-1;font-size:15px}
+.mine button{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
+#det>.two>div,#det>div:has(>#cP){background:var(--card);border-radius:16px;padding:16px}
+#det>.two>div .sigs li{background:var(--bg)}
 .err{color:var(--dn);font-size:14px}
 .rm{color:var(--dn);border-color:var(--dn);background:transparent;justify-self:start}
 </style>
@@ -134,14 +148,33 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:6px 0;border
 
 <style>
 footer{max-width:1240px;margin:auto;padding:8px 16px calc(32px + env(safe-area-inset-bottom));color:var(--mut);font-size:13px}
-#dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;padding:16px;z-index:9;overflow:auto}
-#dlg.open{display:grid}
-#dlg form{background:var(--bg);border-radius:14px;padding:20px;max-width:540px;width:100%;display:grid;gap:12px;margin:auto}
-#dlg label{display:grid;gap:4px;font-size:14px;font-weight:600}
-#dlg a{color:var(--acc)}
-#dlg .act{display:flex;gap:8px;justify-content:flex-end}
-#dlg .pri{background:var(--acc);color:#fff;border-color:var(--acc)}
-#dlg h4{margin:6px 0 0;font-size:16px}
+#dlg{position:fixed;inset:0;background:rgba(5,6,20,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:30}
+#dlg.open{display:flex}@media(min-width:700px){#dlg{align-items:center;padding:24px}}
+#dlg form{background:var(--bg);width:100%;max-width:560px;max-height:94dvh;overflow:auto;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overscroll-behavior:contain}
+@media(min-width:700px){#dlg form{border-radius:22px}}
+.sh{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:18px 20px 6px}.sh h3{font-size:30px}
+.ix{width:40px;min-height:40px;padding:0;border-radius:50%;background:var(--card);border:0;font-size:16px;color:var(--mut)}
+.tabs{display:flex;gap:4px;margin:6px 20px 10px;background:var(--card);padding:4px;border-radius:12px}
+.tabs button{flex:1;border:0;background:transparent;min-height:40px;border-radius:9px;font-weight:600;font-size:15px;color:var(--mut);padding:0 6px}
+.tabs [aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.pane{padding:4px 20px 20px;display:grid;gap:12px}.pane[hidden]{display:none}
+.key,.grp{background:var(--card);border-radius:16px;padding:14px 16px;display:grid;gap:8px}
+.kh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.kh b{font-size:16px}
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--line);color:var(--mut)}.badge.req{background:var(--acc);color:var(--on)}
+.dot{margin-left:auto;font-style:normal;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;color:var(--mut)}.dot::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.dot.ok{color:var(--up)}.dot.ko{color:var(--dn)}.dot.wa{color:var(--warn)}
+.key small,.grp small,.hint{color:var(--mut);font-size:13px;margin:0;line-height:1.45}
+.key input{font-family:ui-monospace,Menlo,monospace;width:100%}
+.key a{color:var(--acc);font-size:14px;font-weight:600;text-decoration:none;justify-self:start}
+.grp select{width:100%}
+#tCode{font:16px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);width:100%;resize:vertical}
+.sw{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:16px;padding:14px 16px;font-size:15px;cursor:pointer;position:relative}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.tg{flex:none;width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;transition:background .2s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw input:checked+.tg{background:var(--up)}.sw input:checked+.tg::after{transform:translateX(20px)}.sw input:focus-visible+.tg{outline:3px solid var(--acc);outline-offset:2px}
+.foot{position:sticky;bottom:0;background:var(--bg);padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);margin-top:auto}
+.foot .pri{width:100%;background:var(--acc);color:var(--on);border:0;font-weight:600;min-height:50px;border-radius:14px;font-size:17px}
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;gap:8px;z-index:10;width:min(92vw,460px)}
 #toast div{background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 </style>
@@ -151,30 +184,35 @@ Sources : cours en temps réel, consensus des analystes, actualités et dates de
 
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
 <form id="fKeys">
-  <h3 id="dlgT" style="font-size:26px">Réglages</h3>
-  <h4>Clés API gratuites</h4>
-  <label>Finnhub (temps réel, analystes, actualités) <a href="https://finnhub.io/register" target="_blank" rel="noopener">obtenir une clé</a><input id="kFh" autocomplete="off"></label>
-  <label>Twelve Data (historique) <a href="https://twelvedata.com/pricing" target="_blank" rel="noopener">obtenir une clé</a><input id="kTd" autocomplete="off"></label>
-  <label>Financial Modeling Prep (objectifs de cours, ~250 requêtes/jour, facultatif) <a href="https://site.financialmodelingprep.com/developer/docs" target="_blank" rel="noopener">obtenir une clé</a><input id="kFmp" autocomplete="off"></label>
-  <label>Alpha Vantage (objectifs de cours de secours et PER, 25 requêtes/jour, facultatif) <a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener">obtenir une clé</a><input id="kAv" autocomplete="off"></label>
-  <div id="diag" style="font-size:13px;background:var(--card);border-radius:8px;padding:10px 12px"></div>
-  <h4>Actualisation et alertes</h4>
-  <label>Actualiser automatiquement toutes les
-    <select id="sEvery"><option value="1">1 minute</option><option value="2">2 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 heure</option><option value="0">Jamais (bouton Actualiser seulement)</option></select></label>
-  <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="cScore" style="min-height:22px;width:22px"> Me prévenir quand une action passe en « Opportunité intéressante »</label>
-  <button type="button" id="bNotif">Activer les notifications</button>
-  <p id="notifMsg" class="mut" style="margin:0;font-size:13px">Les alertes s'affichent quand l'app est ouverte. Sur iPhone, les notifications ne marchent que dans l'app installée sur l'écran d'accueil.</p>
-  <div class="act"><button type="button" id="bCancel">Annuler</button><button type="submit" class="pri">Enregistrer</button></div>
-  <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:4px 0">
-  <p style="margin:0;font-size:14px"><b>Sauvegarder ou restaurer mes réglages</b><br><span class="mut">Le code contient tes clés, favoris, positions et alertes. Garde-le pour toi, par exemple dans Notes.</span></p>
-  <button type="button" id="bExp">Copier mon code de sauvegarde</button>
-  <textarea id="tCode" rows="3" placeholder="Colle ici ton code de sauvegarde" aria-label="Code de sauvegarde" style="font:16px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);width:100%;resize:vertical"></textarea>
-  <button type="button" id="bImp">Importer ce code</button>
-  <p id="expMsg" class="mut" style="margin:0;font-size:13px" aria-live="polite"></p>
-  <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:4px 0">
-  <p style="margin:0;font-size:14px"><b>Copie personnelle pour tes PC</b><br><span class="mut">Télécharge une copie qui contient tes clés, favoris et positions. Ne la publie pas sur Internet : tes clés y sont lisibles.</span></p>
-  <button type="button" id="bEmbed">Télécharger l'app avec mes clés</button>
-  <p id="embMsg" class="mut" style="margin:0;font-size:13px" aria-live="polite"></p>
+  <div class="sh"><h3 id="dlgT">Réglages</h3><button type="button" id="bCancel" class="ix" aria-label="Fermer les réglages">✕</button></div>
+  <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="t1" aria-selected="true">Sources</button><button type="button" role="tab" data-tab="t2" aria-selected="false">Alertes</button><button type="button" role="tab" data-tab="t3" aria-selected="false">Sauvegarde</button></div>
+  <div class="pane" id="t1" role="tabpanel">
+    <p class="hint">Colle tes clés API gratuites. Finnhub et Twelve Data suffisent pour démarrer.</p>
+    <div class="key"><div class="kh"><b>Finnhub</b><span class="badge req">obligatoire</span><i class="dot" id="dFh"></i></div><small>Cours en temps réel, analystes, actualités, résultats</small><input id="kFh" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Colle ta clé Finnhub"><a href="https://finnhub.io/register" target="_blank" rel="noopener">Obtenir une clé gratuite →</a></div>
+    <div class="key"><div class="kh"><b>Twelve Data</b><span class="badge req">obligatoire</span><i class="dot" id="dTd"></i></div><small>Historique et graphiques, base de l'analyse technique</small><input id="kTd" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Colle ta clé Twelve Data"><a href="https://twelvedata.com/pricing" target="_blank" rel="noopener">Obtenir une clé gratuite →</a></div>
+    <div class="key"><div class="kh"><b>Financial Modeling Prep</b><span class="badge">conseillé</span><i class="dot" id="dFmp"></i></div><small>Objectifs de cours des analystes, environ 250 requêtes par jour</small><input id="kFmp" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Colle ta clé FMP"><a href="https://site.financialmodelingprep.com/developer/docs" target="_blank" rel="noopener">Obtenir une clé gratuite →</a></div>
+    <div class="key"><div class="kh"><b>Alpha Vantage</b><span class="badge">secours</span><i class="dot" id="dAv"></i></div><small>Objectifs de cours si FMP manque, 25 requêtes par jour</small><input id="kAv" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Colle ta clé Alpha Vantage"><a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener">Obtenir une clé gratuite →</a></div>
+    <div id="diag" class="hint"></div>
+  </div>
+  <div class="pane" id="t2" role="tabpanel" hidden>
+    <div class="grp"><label for="sEvery"><b>Actualisation automatique</b></label>
+      <select id="sEvery"><option value="1">Toutes les minutes</option><option value="2">Toutes les 2 minutes</option><option value="5">Toutes les 5 minutes</option><option value="10">Toutes les 10 minutes</option><option value="15">Toutes les 15 minutes</option><option value="30">Toutes les 30 minutes</option><option value="60">Toutes les heures</option><option value="0">Jamais (bouton Actualiser seulement)</option></select>
+      <small>Pendant la séance US, les cours restent en direct quel que soit ce réglage.</small></div>
+    <label class="sw"><input type="checkbox" id="cScore"><span class="tg" aria-hidden="true"></span><span>Me prévenir quand une action devient « Opportunité intéressante »</span></label>
+    <div class="grp"><b>Notifications</b><small id="notifMsg">Les alertes s'affichent quand l'app est ouverte. Sur iPhone, les notifications ne marchent que dans l'app installée sur l'écran d'accueil.</small><button type="button" id="bNotif">Activer les notifications</button></div>
+    <p class="hint">Les alertes de prix se règlent dans la fiche de chaque action, rubrique « Ma position et mes alertes ».</p>
+  </div>
+  <div class="pane" id="t3" role="tabpanel" hidden>
+    <div class="grp"><b>Sauvegarder ou restaurer</b><small>Le code contient tes clés, favoris, positions et alertes. Garde-le pour toi, par exemple dans Notes.</small>
+      <button type="button" id="bExp">Copier mon code de sauvegarde</button>
+      <textarea id="tCode" rows="3" placeholder="Colle ici ton code de sauvegarde" aria-label="Code de sauvegarde"></textarea>
+      <button type="button" id="bImp">Importer ce code</button>
+      <small id="expMsg" aria-live="polite"></small></div>
+    <div class="grp"><b>Copie pour tes PC</b><small>Télécharge une copie de l'app qui contient tes clés, favoris et positions. Ne la publie pas sur Internet : tes clés y sont lisibles.</small>
+      <button type="button" id="bEmbed">Télécharger l'app avec mes clés</button>
+      <small id="embMsg" aria-live="polite"></small></div>
+  </div>
+  <div class="foot"><button type="submit" class="pri">Enregistrer</button></div>
 </form>
 </div>
 <div id="toast" aria-live="assertive"></div>
@@ -360,7 +398,7 @@ const plOf=s=>{const ps=store.pos[s],d=D[s],q=d&&d.quote;if(!ps||!ps.q||!q)retur
 
 /* ---------- affichage ---------- */
 function diag(){const st=(k,v,def)=>!store.keys[k]?'<span class="mut">pas de clé</span>':esc(v||def);const miss=store.list.filter(x=>D[x]&&D[x].an&&D[x].an.tgt==null).length;
-  return `<b>État des objectifs de cours</b> · ${miss?miss+' action(s) sans objectif':'tous chargés'}<br>FMP : ${st('fmp',store.fmpSt,'pas encore utilisé')}<br>Alpha Vantage : ${st('av',store.avFull===today()?'quota du jour atteint, reprise demain':store.avSt,'pas encore utilisé')}`}
+  return `Objectifs de cours : ${miss?miss+' action(s) sans objectif pour l\'instant':'tous chargés'}${store.keys.fmp&&store.fmpSt&&!/^OK/.test(store.fmpSt)?' · dernier message FMP : '+esc(store.fmpSt):''}`}
 function status(){const el=$('#st');let t,on=false;
   if(demo())t='Mode démonstration : cours simulés';
   else if(offline)t='Hors connexion';
@@ -380,16 +418,17 @@ function drawPf(){const L=store.list.map(plOf).filter(Boolean),el=$('#pf');if(!L
   el.style.display='block';el.innerHTML=`<span class="mut">Mon portefeuille (${L.length} position${L.length>1?'s':''})</span><b>${usd(v)}</b><span class="${cls(v-c)}">${sgn(v-c)} (${pct(c?v/c-1:null)}) au total</span> · <span class="${cls(dy)}">${sgn(dy)} aujourd'hui</span>`}
 function drawList(flash){
   const k=store.set.sort,val=s=>{const d=D[s]||{},a=d.an,q=d.quote;if(k==='chg')return q&&q.pc?q.c/q.pc-1:-9;if(k==='up')return a&&a.up!=null?a.up:-9;if(k==='pl'){const o=plOf(s);return o?o.plp:-9}return a?a.score:-1};
+  const spk=a=>{if(!a)return'<span></span>';const c=a.c.slice(-30),mn=Math.min(...c),mx=Math.max(...c),r=mx-mn||1,pts=c.map((v,i)=>`${(i/(c.length-1)*58+1).toFixed(1)},${(26-(v-mn)/r*24).toFixed(1)}`).join(' ');return`<svg class="spk" viewBox="0 0 60 28" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--${c[c.length-1]>=c[0]?'up':'dn'})" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>`};
   const L=[...store.list].sort(k==='name'?(a,b)=>a<b?-1:1:(a,b)=>val(b)-val(a));
   $('#list').innerHTML=L.map(s=>{const d=D[s]||{},q=d.quote,ch=q&&q.pc?q.c/q.pc-1:null,sc=d.an?d.an.score:null,kk=sc==null?'':sc>=70?'g':sc>=50?'o':'',o=plOf(s),dE=d.an?d.an.dE:null,al=store.alerts[s];
     const sub=d.loading&&!d.an?'chargement…':d.err&&!d.an?'erreur':o?`<span class="${cls(o.pl)}">${pct(o.plp)}</span> sur ma position`:esc((d.prof&&d.prof.name)||(d.ov&&d.ov.name)||'');
-    return`<button type="button" class="row${flash&&flash.includes(s)?' flash':''}" data-s="${esc(s)}" aria-current="${s===sel}"><span><b>${esc(s)}${dE!=null&&dE>=0&&dE<=7?`<span class="tag e">résultats ${dE===0?'auj.':'J-'+dE}</span>`:''}${al&&(al.above||al.below)?'<span class="tag a">alerte</span>':''}</b><small>${sub}</small></span><span class="px">${q?usd(q.c):'—'}<small class="${cls(ch)}">${pct(ch,2)}</small></span><span class="pill ${kk}" title="Score d'opportunité">${sc??'…'}</span></button>`}).join('')}
+    return`<button type="button" class="row${flash&&flash.includes(s)?' flash':''}" data-s="${esc(s)}" aria-current="${s===sel}"><span><b>${esc(s)}${dE!=null&&dE>=0&&dE<=7?`<span class="tag e">résultats ${dE===0?'auj.':'J-'+dE}</span>`:''}${al&&(al.above||al.below)?'<span class="tag a">alerte</span>':''}</b><small>${sub}</small></span>${spk(d.an)}<span class="px">${q?usd(q.c):'—'}<small class="${cls(ch)}">${pct(ch,2)}</small></span><span class="pill ${kk}" title="Score d'opportunité">${sc??'…'}</span></button>`}).join('')}
 function draw(){drawTop();drawPf();drawList();drawDetail();status()}
 
 function drawDetail(live){const el=$('#det');if(!sel||!D[sel]){el.innerHTML='<p class="mut">Ajoute une action à tes favoris pour commencer.</p>';return}
   if(live&&scrub)return;if(live&&el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   const d=D[sel],a=d.an,q=d.quote,ch=q&&q.pc?q.c/q.pc-1:null;
-  let h=`<div class="top"><h2>${esc(sel)}</h2><span class="big">${q?usd(q.c):'—'}</span><span class="${cls(ch)}" style="font-weight:600">${q&&q.pc?sgn(q.c-q.pc)+' ('+pct(ch,2)+')':''}</span><span class="nm">${esc([(d.prof&&d.prof.name)||(d.ov&&d.ov.name),(d.prof&&d.prof.sector)||(d.ov&&d.ov.sector)].filter(x=>x&&x!=='—').join(' · '))}</span></div>`;
+  let h=`<div class="top"><h2>${esc(sel)}</h2><span class="big">${q?usd(q.c):'—'}</span><span class="${cls(ch)} chg" style="font-weight:600">${q&&q.pc?sgn(q.c-q.pc)+' ('+pct(ch,2)+')':''}</span><span class="nm">${esc([(d.prof&&d.prof.name)||(d.ov&&d.ov.name),(d.prof&&d.prof.sector)||(d.ov&&d.ov.sector)].filter(x=>x&&x!=='—').join(' · '))}</span></div>`;
   if(d.err)h+=`<p class="err">${esc(d.err)}</p>`;
   if(!a){el.innerHTML=h+`<p class="mut">${d.loading?'Chargement de l\'historique… (Twelve Data gratuit : 8 actions par minute)':'Historique indisponible pour ce ticker.'}</p><button type="button" class="rm" data-rm="${esc(sel)}">Retirer de mes favoris</button>`;return}
   const [k,vt,vs]=verdict(a.score),P=[['Tendance',a.T,30],['Élan',a.M,25],['Analystes',a.A,30],['Projection',a.F,15]];
@@ -422,7 +461,7 @@ function drawDetail(live){const el=$('#det');if(!sel||!D[sel]){el.innerHTML='<p 
     <div class="res">${o?`Valeur ${usd(o.v)} · <span class="${cls(o.pl)}">${sgn(o.pl)} (${pct(o.plp)})</span> · aujourd'hui <span class="${cls(o.day)}">${sgn(o.day)}</span>`:'<span class="mut">Indique ta quantité et ton prix d\'achat pour suivre tes gains.</span>'}</div>
   </form></div>
   <div><h3 class="s">Actualités (7 jours)</h3>${d.news&&d.news.length?`<ul class="news">${d.news.map(n=>`<li><a href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.h)}</a><small>${esc(n.src||'')} · ${new Date(n.t*1000).toLocaleDateString('fr-BE',{day:'numeric',month:'short'})}</small></li>`).join('')}</ul>`:'<p class="mut">Pas d\'actualité récente.</p>'}</div></div>
-  ${store.list.includes(sel)?`<button type="button" class="rm" data-rm="${esc(sel)}">Retirer ${esc(sel)} de mes favoris</button>`:`<button type="button" class="pri" style="background:var(--acc);color:#fff;border-color:var(--acc);justify-self:start" data-addfav="${esc(sel)}">Ajouter ${esc(sel)} à mes favoris</button>`}`;
+  ${store.list.includes(sel)?`<button type="button" class="rm" data-rm="${esc(sel)}">Retirer ${esc(sel)} de mes favoris</button>`:`<button type="button" class="pri" style="background:var(--acc);color:var(--on);border-color:var(--acc);justify-self:start" data-addfav="${esc(sel)}">Ajouter ${esc(sel)} à mes favoris</button>`}`;
   el.innerHTML=h;charts()}
 
 /* ---------- recherche d'opportunités ---------- */
@@ -546,13 +585,21 @@ $('#fAdd').addEventListener('submit',async e=>{e.preventDefault();const raw=$('#
   $('#iAdd').value='';if(!store.list.includes(s)){store.list.push(s);save();sub(s);load(s)}sel=s;draw()});
 $('#bRef').addEventListener('click',()=>{note='';if(demo())loadAll(true);else loadAll(true)});
 const dlg=$('#dlg');
-$('#bKeys').addEventListener('click',()=>{$('#kFh').value=store.keys.fh;$('#kTd').value=store.keys.td;$('#kAv').value=store.keys.av;$('#kFmp').value=store.keys.fmp||'';$('#sEvery').value=String(store.set.every);$('#cScore').checked=!!store.set.alertScore;$('#diag').innerHTML=diag();dlg.classList.add('open');$('#kFh').focus()});
-$('#bCancel').addEventListener('click',()=>dlg.classList.remove('open'));
-dlg.addEventListener('keydown',e=>{if(e.key==='Escape')dlg.classList.remove('open')});
+$('#bKeys').addEventListener('click',()=>{$('#kFh').value=store.keys.fh;$('#kTd').value=store.keys.td;$('#kAv').value=store.keys.av;$('#kFmp').value=store.keys.fmp||'';$('#sEvery').value=String(store.set.every);$('#cScore').checked=!!store.set.alertScore;$('#diag').innerHTML=diag();dots();tab('t1');document.body.style.overflow='hidden';dlg.classList.add('open');$('#dlg form').scrollTop=0});
+const closeDlg=()=>{dlg.classList.remove('open');document.body.style.overflow=icFull?'hidden':''};
+$('#bCancel').addEventListener('click',closeDlg);dlg.addEventListener('click',e=>{if(e.target===dlg)closeDlg()});
+const tab=id=>{for(const x of document.querySelectorAll('.tabs [data-tab]')){const on=x.dataset.tab===id;x.setAttribute('aria-selected',on);$('#'+x.dataset.tab).hidden=!on}};
+$('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)tab(b.dataset.tab)});
+function dots(){const any=f=>Object.values(D).some(f),set=(id,k,c,t)=>{const el=$(id);el.className='dot '+(store.keys[k]?c:'');el.textContent=store.keys[k]?t:'pas de clé'};
+  set('#dFh','fh',offline?'wa':any(d=>d.quote&&d.prof)?'ok':'wa',offline?'hors connexion':any(d=>d.quote&&d.prof)?'connectée':'à vérifier');
+  set('#dTd','td',offline?'wa':any(d=>d.candles)?'ok':'wa',offline?'hors connexion':any(d=>d.candles)?'connectée':'à vérifier');
+  set('#dFmp','fmp',store.fmpPaid?'ko':store.fmpFull===today()?'wa':/^OK/.test(store.fmpSt||'')?'ok':'',store.fmpPaid?'offre payante requise':store.fmpFull===today()?'quota du jour atteint':/^OK/.test(store.fmpSt||'')?'connectée':'pas encore utilisée');
+  set('#dAv','av',store.avFull===today()?'wa':/^OK/.test(store.avSt||'')?'ok':'',store.avFull===today()?'quota du jour atteint':/^OK/.test(store.avSt||'')?'connectée':'en réserve')}
+dlg.addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg()});
 $('#bNotif').addEventListener('click',async()=>{const m=$('#notifMsg');if(!window.Notification){m.textContent='Ce navigateur ne permet pas les notifications ici. Sur iPhone : installe l\'app sur l\'écran d\'accueil puis réessaie depuis l\'app.';return}
   try{const r=await Notification.requestPermission();m.textContent=r==='granted'?'Notifications activées.':'Notifications refusées : les alertes resteront visibles dans l\'app.'}catch(e){m.textContent='Impossible d\'activer les notifications ici.'}});
 $('#fKeys').addEventListener('submit',e=>{e.preventDefault();const nk={fh:$('#kFh').value.trim(),td:$('#kTd').value.trim(),av:$('#kAv').value.trim(),fmp:$('#kFmp').value.trim()},changed=JSON.stringify(nk)!==JSON.stringify(store.keys);
-  store.keys=nk;store.set.every=+$('#sEvery').value;store.set.alertScore=$('#cScore').checked;if(changed){delete store.avFull;delete store.fmpFull;delete store.fmpPaid;delete store.fmpSt;delete store.avSt}save();dlg.classList.remove('open');schedule();
+  store.keys=nk;store.set.every=+$('#sEvery').value;store.set.alertScore=$('#cScore').checked;if(changed){delete store.avFull;delete store.fmpFull;delete store.fmpPaid;delete store.fmpSt;delete store.avSt}save();closeDlg();schedule();
   if(changed){for(const s in D)delete D[s];connectWS();prime();loadAll(false)}draw()});
 const b64e=t=>btoa(unescape(encodeURIComponent(t))),b64d=t=>decodeURIComponent(escape(atob(t)));
 $('#bExp').addEventListener('click',async()=>{const code='RADAR1:'+b64e(JSON.stringify({keys:store.keys,list:store.list,pos:store.pos,alerts:store.alerts,set:store.set})),ta=$('#tCode'),m=$('#expMsg');ta.value=code;
@@ -562,7 +609,7 @@ $('#bImp').addEventListener('click',()=>{const m=$('#expMsg'),v=$('#tCode').valu
   const num=x=>isFinite(+x)&&+x>0?+x:null,pos={},alerts={};for(const k in o.pos||{}){const q=num(o.pos[k].q),p=num(o.pos[k].p);if(q&&p)pos[k]={q,p}}for(const k in o.alerts||{}){const a=num(o.alerts[k].above),b=num(o.alerts[k].below);if(a||b)alerts[k]={above:a,below:b}}
   store.keys=Object.assign({fh:'',td:'',av:'',fmp:''},o.keys);store.list=o.list.filter(x=>typeof x==='string'&&/^[A-Z][A-Z0-9.\-]{0,9}$/.test(x));store.pos=pos;store.alerts=alerts;Object.assign(store.set,o.set||{});
   delete store.avFull;delete store.fmpFull;delete store.fmpPaid;save();sel=store.list[0]||null;icR=RNG.includes(store.set.rng)?store.set.rng:'1D';$('#sSort').value=store.set.sort;
-  dlg.classList.remove('open');for(const k in D)delete D[k];connectWS();prime();loadAll(false);schedule();draw();toast(`Réglages restaurés : ${store.list.length} favoris, ${Object.keys(pos).length} positions, ${Object.keys(alerts).length} alertes`)});
+  closeDlg();for(const k in D)delete D[k];connectWS();prime();loadAll(false);schedule();draw();toast(`Réglages restaurés : ${store.list.length} favoris, ${Object.keys(pos).length} positions, ${Object.keys(alerts).length} alertes`)});
 $('#bEmbed').addEventListener('click',()=>{
   const keys={fh:$('#kFh').value.trim()||store.keys.fh,td:$('#kTd').value.trim()||store.keys.td,av:$('#kAv').value.trim()||store.keys.av,fmp:$('#kFmp').value.trim()||store.keys.fmp};
   if(!keys.fh||!keys.td){$('#embMsg').textContent='Colle d\'abord au moins les clés Finnhub et Twelve Data.';return}
