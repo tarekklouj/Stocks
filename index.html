@@ -199,6 +199,7 @@ async function tdSeries(s){const j=await getJSON(`https://api.twelvedata.com/tim
 async function fhQuote(s){const j=await getJSON(`https://finnhub.io/api/v1/quote?symbol=${E(s)}&token=${fk()}`);if(!j||!j.c)throw new Error('Finnhub : symbole inconnu');return j}
 async function fhSearch(q){const j=await getJSON(`https://finnhub.io/api/v1/search?q=${E(q)}&exchange=US&token=${fk()}`);const r=(j&&j.result||[]).filter(x=>x.symbol&&!/[.:]/.test(x.symbol)&&(!x.type||/common|adr/i.test(x.type)));const Q=q.toUpperCase();return r.find(x=>x.symbol===Q)||r.find(x=>(x.description||'').toUpperCase().startsWith(Q))||r[0]||null}
 async function fhProfile(s){const j=await getJSON(`https://finnhub.io/api/v1/stock/profile2?symbol=${E(s)}&token=${fk()}`);return j&&j.name?{name:j.name,sector:j.finnhubIndustry}:null}
+async function fhMetric(s){const j=await getJSON(`https://finnhub.io/api/v1/stock/metric?symbol=${E(s)}&metric=all&token=${fk()}`);const m=j&&j.metric||{};const n=v=>isFinite(+v)&&v!==null?+v:null;return{pe:n(m.peTTM??m.peBasicExclExtraTTM),div:n(m.currentDividendYieldTTM??m.dividendYieldIndicatedAnnual),beta:n(m.beta)}}
 async function fhRec(s){const j=await getJSON(`https://finnhub.io/api/v1/stock/recommendation?symbol=${E(s)}&token=${fk()}`);const r=Array.isArray(j)&&j[0];return r?{sb:r.strongBuy,b:r.buy,h:r.hold,s:r.sell,ss:r.strongSell,period:r.period}:null}
 async function fhNews(s){const t=new Date(),f=new Date(Date.now()-7*864e5);const j=await getJSON(`https://finnhub.io/api/v1/company-news?symbol=${E(s)}&from=${ymd(f)}&to=${ymd(t)}&token=${fk()}`);return(Array.isArray(j)?j:[]).filter(n=>n.headline&&/^https?:\/\//.test(n.url||'')).slice(0,6).map(n=>({h:n.headline,u:n.url,src:n.source,t:n.datetime}))}
 async function fhEarn(s){const f=new Date(),t=new Date(Date.now()+90*864e5);const j=await getJSON(`https://finnhub.io/api/v1/calendar/earnings?from=${ymd(f)}&to=${ymd(t)}&symbol=${E(s)}&token=${fk()}`);const L=(j&&j.earningsCalendar||[]).filter(x=>x.date>=today()).sort((a,b)=>a.date<b.date?-1:1);return L[0]?{date:L[0].date,hour:L[0].hour,eps:L[0].epsEstimate}:{date:null}}
@@ -232,6 +233,7 @@ async function load(s,force){
   d.prof=await get('prof',7*864e5,qFH,()=>fhProfile(s));
   d.earn=await get('earn',12*3600e3,qFH,()=>fhEarn(s));
   d.news=await get('news',30*60e3,qFH,()=>fhNews(s));
+  d.met=await get('met',24*3600e3,qFH,()=>fhMetric(s));
   d.candles=await get('candles',6*3600e3,qTD,()=>tdSeries(s));
   if(store.keys.fmp&&!store.fmpPaid&&store.fmpFull!==today()&&(!c.tg||now-(c.tgAt||0)>24*3600e3)){try{const t=await qFMP(()=>fmpTarget(s));if(t){c.tg=t;c.tgAt=Date.now();store.fmpSt='OK, objectifs reçus ('+hm(Date.now())+')'}else store.fmpSt='OK, mais pas d\'objectif pour '+s}catch(e){store.fmpSt=e.message;if(/payant|refus/.test(e.message))store.fmpPaid=true;else store.fmpFull=today()}}
   d.tg=c.tg;
@@ -240,7 +242,7 @@ async function load(s,force){
   d.err=errs.join(' · ')||null;d.loading=false;analyse(s);draw();
 }
 function loadAll(f){lastRef=Date.now();store.list.forEach(s=>load(s,f))}
-function prime(){if(demo())return;for(const s of store.list){const c=store.cache[s];if(!c)continue;const d=D[s]||(D[s]={});Object.assign(d,{quote:c.q,rec:c.rec,prof:c.prof,earn:c.earn,news:c.news,candles:c.candles,tg:c.tg,ov:c.ov});analyse(s)}}
+function prime(){if(demo())return;for(const s of store.list){const c=store.cache[s];if(!c)continue;const d=D[s]||(D[s]={});Object.assign(d,{met:c.met,quote:c.q,rec:c.rec,prof:c.prof,earn:c.earn,news:c.news,candles:c.candles,tg:c.tg,ov:c.ov});analyse(s)}}
 
 /* ---------- temps réel ---------- */
 let ws=null,wsOk=false,lastTick=0;
@@ -380,7 +382,7 @@ function drawDetail(live){const el=$('#det');if(!sel||!D[sel]){el.innerHTML='<p 
   <tr><td>Prochains résultats</td><td>${a.ed?frDate(a.ed)+(d.earn.hour==='bmo'?' (avant ouverture)':d.earn.hour==='amc'?' (après clôture)':''):'—'}</td></tr>
   <tr><td>RSI 14</td><td>${fmt(a.r[a.r.length-1],1)}</td></tr><tr><td>Moyenne 50 j / 200 j</td><td>${usd(a.s50.at(-1))} / ${usd(a.s200.at(-1))}</td></tr>
   <tr><td>Support / résistance 60 j</td><td>${usd(a.sup)} / ${usd(a.res)}</td></tr><tr><td>Plus bas / haut 52 sem.</td><td>${usd(a.lo52)} / ${usd(a.hi52)}</td></tr>
-  <tr><td>ATR 14 (mouvement moyen/jour)</td><td>${usd(a.A14)}</td></tr><tr><td>Volatilité annualisée</td><td>${fmt(a.vol*Math.sqrt(252)*100,0)} %</td></tr><tr><td>PER</td><td>${fmt(d.ov&&d.ov.pe,1)}</td></tr>
+  <tr><td>ATR 14 (mouvement moyen/jour)</td><td>${usd(a.A14)}</td></tr><tr><td>Volatilité annualisée</td><td>${fmt(a.vol*Math.sqrt(252)*100,0)} %</td></tr><tr><td>PER</td><td>${fmt((d.met&&d.met.pe)??(d.ov&&d.ov.pe),1)}</td></tr><tr><td>Rendement du dividende</td><td>${d.met&&d.met.div?fmt(d.met.div,2)+' %':'—'}</td></tr><tr><td>Bêta (sensibilité au marché)</td><td>${fmt(d.met&&d.met.beta,2)}</td></tr>
   </tbody></table></div></div>
   <div class="two"><div><h3 class="s">Ma position et mes alertes</h3><form id="fMine" class="mine">
     <label>Quantité<input id="mQ" type="number" inputmode="decimal" step="any" min="0" value="${ps.q??''}"></label>
