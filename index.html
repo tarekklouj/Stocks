@@ -77,6 +77,8 @@ aside form{display:flex;gap:8px;margin-bottom:12px}aside form button{background:
 .row[aria-current=true]{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}
 .row b{display:block;font-size:16px}.row small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .px{text-align:right;font-variant-numeric:tabular-nums;font-size:15px}
+.row small.up,.row span.up{color:var(--up)}.row small.dn,.row span.dn{color:var(--dn)}.row .px small{font-weight:600}
+.spk{color:var(--mut)}
 .tag{font-size:11px;font-weight:600;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px;background:var(--card);color:var(--mut)}
 .tag.e{background:var(--warn);color:#fff}.tag.a{background:var(--acc);color:var(--on)}
 .pill{border-radius:10px;text-align:center;font-weight:700;padding:6px 0;font-size:15px;background:var(--card)}
@@ -418,7 +420,7 @@ function drawPf(){const L=store.list.map(plOf).filter(Boolean),el=$('#pf');if(!L
   el.style.display='block';el.innerHTML=`<span class="mut">Mon portefeuille (${L.length} position${L.length>1?'s':''})</span><b>${usd(v)}</b><span class="${cls(v-c)}">${sgn(v-c)} (${pct(c?v/c-1:null)}) au total</span> · <span class="${cls(dy)}">${sgn(dy)} aujourd'hui</span>`}
 function drawList(flash){
   const k=store.set.sort,val=s=>{const d=D[s]||{},a=d.an,q=d.quote;if(k==='chg')return q&&q.pc?q.c/q.pc-1:-9;if(k==='up')return a&&a.up!=null?a.up:-9;if(k==='pl'){const o=plOf(s);return o?o.plp:-9}return a?a.score:-1};
-  const spk=a=>{if(!a)return'<span></span>';const c=a.c.slice(-30),mn=Math.min(...c),mx=Math.max(...c),r=mx-mn||1,pts=c.map((v,i)=>`${(i/(c.length-1)*58+1).toFixed(1)},${(26-(v-mn)/r*24).toFixed(1)}`).join(' ');return`<svg class="spk" viewBox="0 0 60 28" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--${c[c.length-1]>=c[0]?'up':'dn'})" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>`};
+  const spk=a=>{if(!a)return'<span></span>';const c=a.c.slice(-30),mn=Math.min(...c),mx=Math.max(...c),r=mx-mn||1,pts=c.map((v,i)=>`${(i/(c.length-1)*58+1).toFixed(1)},${(26-(v-mn)/r*24).toFixed(1)}`).join(' ');return`<svg class="spk" viewBox="0 0 60 28" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/><circle cx="59" cy="${(26-(c[c.length-1]-mn)/r*24).toFixed(1)}" r="2.6" fill="var(--${c[c.length-1]>=c[0]?'up':'dn'})"/></svg>`};
   const L=[...store.list].sort(k==='name'?(a,b)=>a<b?-1:1:(a,b)=>val(b)-val(a));
   $('#list').innerHTML=L.map(s=>{const d=D[s]||{},q=d.quote,ch=q&&q.pc?q.c/q.pc-1:null,sc=d.an?d.an.score:null,kk=sc==null?'':sc>=70?'g':sc>=50?'o':'',o=plOf(s),dE=d.an?d.an.dE:null,al=store.alerts[s];
     const sub=d.loading&&!d.an?'chargement…':d.err&&!d.an?'erreur':o?`<span class="${cls(o.pl)}">${pct(o.plp)}</span> sur ma position`:esc((d.prof&&d.prof.name)||(d.ov&&d.ov.name)||'');
