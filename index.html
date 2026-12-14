@@ -198,6 +198,7 @@ const fmt=(v,d=2)=>v==null||!isFinite(v)?'—':v.toLocaleString('fr-BE',{minimum
 const usd=v=>v==null||!isFinite(v)?'—':fmt(v)+' $';
 const pct=(v,d=1)=>v==null||!isFinite(v)?'—':(v>0?'+':'')+fmt(v*100,d)+' %';
 const sgn=v=>v==null||!isFinite(v)?'—':(v>0?'+':'')+usd(v);
+const dec=v=>v==null||v===''?'':String(v).replace('.',',');
 const cls=v=>v>0?'up':v<0?'dn':'';
 const today=()=>new Date().toLocaleDateString('en-CA');
 const ymd=d=>d.toLocaleDateString('en-CA');
@@ -413,10 +414,10 @@ function drawDetail(live){const el=$('#det');if(!sel||!D[sel]){el.innerHTML='<p 
   <tr><td>ATR 14 (mouvement moyen/jour)</td><td>${usd(a.A14)}</td></tr><tr><td>Volatilité annualisée</td><td>${fmt(a.vol*Math.sqrt(252)*100,0)} %</td></tr><tr><td>PER</td><td>${fmt((d.met&&d.met.pe)??(d.ov&&d.ov.pe),1)}</td></tr><tr><td>Rendement du dividende</td><td>${d.met&&d.met.div?fmt(d.met.div,2)+' %':'—'}</td></tr><tr><td>Bêta (sensibilité au marché)</td><td>${fmt(d.met&&d.met.beta,2)}</td></tr>
   </tbody></table></div></div>
   <div class="two"><div><h3 class="s">Ma position et mes alertes</h3><form id="fMine" class="mine">
-    <label>Quantité<input id="mQ" type="number" inputmode="decimal" step="any" min="0" value="${ps.q??''}"></label>
-    <label>Prix d'achat ($)<input id="mP" type="number" inputmode="decimal" step="any" min="0" value="${ps.p??''}"></label>
-    <label>Alerte si le cours dépasse ($)<input id="mA" type="number" inputmode="decimal" step="any" min="0" value="${al.above??''}"></label>
-    <label>Alerte si le cours passe sous ($)<input id="mB" type="number" inputmode="decimal" step="any" min="0" value="${al.below??''}"></label>
+    <label>Quantité<input id="mQ" type="text" inputmode="decimal" autocomplete="off" placeholder="ex. 12,5" value="${dec(ps.q)}"></label>
+    <label>Prix d'achat ($)<input id="mP" type="text" inputmode="decimal" autocomplete="off" placeholder="ex. 12,5" value="${dec(ps.p)}"></label>
+    <label>Alerte si le cours dépasse ($)<input id="mA" type="text" inputmode="decimal" autocomplete="off" placeholder="ex. 12,5" value="${dec(al.above)}"></label>
+    <label>Alerte si le cours passe sous ($)<input id="mB" type="text" inputmode="decimal" autocomplete="off" placeholder="ex. 12,5" value="${dec(al.below)}"></label>
     <button type="submit" style="grid-column:1/-1">Enregistrer</button>
     <div class="res">${o?`Valeur ${usd(o.v)} · <span class="${cls(o.pl)}">${sgn(o.pl)} (${pct(o.plp)})</span> · aujourd'hui <span class="${cls(o.day)}">${sgn(o.day)}</span>`:'<span class="mut">Indique ta quantité et ton prix d\'achat pour suivre tes gains.</span>'}</div>
   </form></div>
@@ -535,7 +536,7 @@ $('#det').addEventListener('click',e=>{const rb=e.target.closest('[data-rng]');i
   if(e.target.closest('#bFull')){icFull=!icFull;document.body.style.overflow=icFull?'hidden':'';scrub=false;drawDetail();return}
   const pb=e.target.closest('[data-per]');if(pb){store.set.per=+pb.dataset.per;save();drawDetail();return}
   const b=e.target.closest('[data-rm]');if(!b)return;const s=b.dataset.rm;store.list=store.list.filter(x=>x!==s);delete D[s];delete store.pos[s];delete store.alerts[s];unsub(s);save();sel=store.list[0]||null;draw()});
-$('#det').addEventListener('submit',e=>{if(e.target.id!=='fMine')return;e.preventDefault();const n=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:null};
+$('#det').addEventListener('submit',e=>{if(e.target.id!=='fMine')return;e.preventDefault();const n=id=>{const t=$(id).value.replace(/[\s\u00a0\u202f$€]/g,'').replace(/,(?=\d{3}(\D|$))(?=.*[.,])/g,'').replace(',','.');const v=Number(t);return t&&isFinite(v)&&v>0?v:null};
   const q=n('#mQ'),p=n('#mP'),A=n('#mA'),B=n('#mB');if(q&&p)store.pos[sel]={q,p};else delete store.pos[sel];
   if(A||B)store.alerts[sel]={above:A,below:B};else delete store.alerts[sel];if(D[sel])D[sel].lastP=D[sel].an&&D[sel].an.p;save();toast('Enregistré');draw()});
 $('#sSort').value=store.set.sort;$('#sSort').addEventListener('change',e=>{store.set.sort=e.target.value;save();drawList()});
