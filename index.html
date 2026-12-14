@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#1d2bd8">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>Radar boursier</title>
 <meta name="claude:search" content="Application d'analyse d'actions US d'une liste de favoris. Elle affiche les cours en temps réel, l'analyse technique (RSI, MACD, moyennes mobiles, Bollinger, ATR), l'objectif de cours des analystes, une projection à un mois, un score d'opportunité, le suivi de portefeuille, des alertes de prix, les actualités et les dates de résultats. Style tableau de bord boursier sobre, installable sur iPhone.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -52,6 +53,7 @@ header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.5
 <style>
 main{max-width:1240px;margin:auto;padding:20px 16px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+#off{grid-column:1/-1;background:var(--card);border-left:4px solid var(--mut);padding:12px 16px;border-radius:8px;font-size:15px;display:none}
 #demo{grid-column:1/-1;background:var(--card);border-left:4px solid var(--warn);padding:12px 16px;border-radius:8px;font-size:15px;display:none}
 aside form{display:flex;gap:8px;margin-bottom:12px}aside form input{flex:1}
 #top3{background:var(--card);border-radius:12px;padding:12px;margin-bottom:12px;display:grid;gap:6px}#top3 h3{font-size:22px;margin-bottom:2px}
@@ -73,6 +75,7 @@ aside form{display:flex;gap:8px;margin-bottom:12px}aside form input{flex:1}
 .flash{animation:fl .8s}@keyframes fl{from{background:color-mix(in srgb,var(--acc) 18%,transparent)}}
 </style>
 <main>
+<div id="off" role="status"></div>
 <div id="demo">Données de démonstration : ajoute tes clés gratuites Finnhub et Twelve Data dans « Réglages » pour voir les vrais cours.</div>
 <aside>
   <div id="top3"></div>
@@ -163,6 +166,12 @@ Sources : cours en temps réel, consensus des analystes, actualités et dates de
   <p id="notifMsg" class="mut" style="margin:0;font-size:13px">Les alertes s'affichent quand l'app est ouverte. Sur iPhone, les notifications ne marchent que dans l'app installée sur l'écran d'accueil.</p>
   <div class="act"><button type="button" id="bCancel">Annuler</button><button type="submit" class="pri">Enregistrer</button></div>
   <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:4px 0">
+  <p style="margin:0;font-size:14px"><b>Sauvegarder ou restaurer mes réglages</b><br><span class="mut">Le code contient tes clés, favoris, positions et alertes. Garde-le pour toi, par exemple dans Notes.</span></p>
+  <button type="button" id="bExp">Copier mon code de sauvegarde</button>
+  <textarea id="tCode" rows="3" placeholder="Colle ici ton code de sauvegarde" aria-label="Code de sauvegarde" style="font:16px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);width:100%;resize:vertical"></textarea>
+  <button type="button" id="bImp">Importer ce code</button>
+  <p id="expMsg" class="mut" style="margin:0;font-size:13px" aria-live="polite"></p>
+  <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:4px 0">
   <p style="margin:0;font-size:14px"><b>Copie personnelle pour tes PC</b><br><span class="mut">Télécharge une copie qui contient tes clés, favoris et positions. Ne la publie pas sur Internet : tes clés y sont lisibles.</span></p>
   <button type="button" id="bEmbed">Télécharger l'app avec mes clés</button>
   <p id="embMsg" class="mut" style="margin:0;font-size:13px" aria-live="polite"></p>
@@ -204,7 +213,10 @@ function notify(title,body){toast(title+' · '+body);try{if(window.Notification&
 /* ---------- files d'attente (quotas gratuits) ---------- */
 function queue(gap){let last=0,chain=Promise.resolve();return fn=>{const p=chain.then(async()=>{const w=last+gap-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));last=Date.now();return fn()});chain=p.catch(()=>{});return p}}
 const qTD=queue(8000),qAV=queue(13000),qFH=queue(1100),qFMP=queue(1500);
-async function getJSON(u){const r=await fetch(u);if(r.status===429)throw new Error('quota dépassé');if(r.status===401||r.status===403)throw new Error('clé refusée');if(r.status===402)throw new Error('réservé aux offres payantes');if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+let offline=!navigator.onLine;
+function net(ok){if(ok){store.lastOk=Date.now();if(offline){offline=false;status()}}else if(!offline){offline=true;status()}}
+const dtf=t=>t?new Date(t).toLocaleString('fr-BE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
+async function getJSON(u){let r;try{r=await fetch(u)}catch(e){net(false);throw new Error('hors connexion')}net(true);if(r.status===429)throw new Error('quota dépassé');if(r.status===401||r.status===403)throw new Error('clé refusée');if(r.status===402)throw new Error('réservé aux offres payantes');if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
 const E=encodeURIComponent,fk=()=>E(store.keys.fh);
 async function tdSeries(s){const j=await getJSON(`https://api.twelvedata.com/time_series?symbol=${E(s)}&interval=1day&outputsize=320&apikey=${E(store.keys.td)}`);if(j.status==='error'||!j.values)throw new Error('Twelve Data : '+(j.message||'pas de données'));return j.values.map(v=>({t:v.datetime.slice(0,10),o:+v.open,h:+v.high,l:+v.low,c:+v.close,v:+v.volume})).reverse()}
 async function fhQuote(s){const j=await getJSON(`https://finnhub.io/api/v1/quote?symbol=${E(s)}&token=${fk()}`);if(!j||!j.c)throw new Error('Finnhub : symbole inconnu');return j}
@@ -238,7 +250,7 @@ async function load(s,force){
       if(r&&r.symbol!==s){const i=store.list.indexOf(s);if(i>=0){if(store.list.includes(r.symbol))store.list.splice(i,1);else store.list[i]=r.symbol}
         delete D[s];delete store.cache[s];unsub(s);sub(r.symbol);if(sel===s)sel=r.symbol;save();note=`« ${s} » remplacé par ${r.symbol} (${r.name||''})`;draw();load(r.symbol);return}}
     errs.push(/inconnu/.test(e.message)?`« ${s} » n'est pas un ticker US connu`:e.message)}
-  if(!d.quote){d.err=errs.join(' · ');d.loading=false;d.an=null;draw();return}
+  if(!d.quote){d.err=offline?'Hors connexion : pas encore de données enregistrées pour cette action':errs.join(' · ');d.loading=false;d.an=null;draw();return}
   const get=async(k,ms,q,fn)=>{if(old(k,ms)){try{const v=await q(fn);if(v!=null){c[k]=v;c[k+'At']=Date.now()}}catch(e){if(k==='candles')errs.push(e.message)}}return c[k]};
   d.rec=await get('rec',3*3600e3,qFH,()=>fhRec(s));
   d.prof=await get('prof',7*864e5,qFH,()=>fhProfile(s));
@@ -250,7 +262,7 @@ async function load(s,force){
   d.tg=c.tg;
   if(store.keys.av&&store.avFull!==today()&&!d.tg&&(!c.ov||now-(c.ovAt||0)>24*3600e3)){try{const o=await qAV(()=>avOv(s));if(o){c.ov=o;c.ovAt=Date.now();store.avSt='OK ('+hm(Date.now())+')'}}catch(e){store.avSt=e.message.replace('Alpha Vantage : ','');if(/quota/.test(e.message))store.avFull=today()}}
   d.ov=c.ov;save();
-  d.err=errs.join(' · ')||null;d.loading=false;analyse(s);draw();
+  d.err=errs.filter(m=>!/hors connexion/.test(m)).join(' · ')||null;d.loading=false;analyse(s);draw();
 }
 function loadAll(f){lastRef=Date.now();store.list.forEach(s=>load(s,f))}
 function prime(){if(demo())return;for(const s of store.list){const c=store.cache[s];if(!c)continue;const d=D[s]||(D[s]={});Object.assign(d,{met:c.met,quote:c.q,rec:c.rec,prof:c.prof,earn:c.earn,news:c.news,candles:c.candles,tg:c.tg,ov:c.ov});analyse(s)}}
@@ -350,14 +362,18 @@ function diag(){const st=(k,v,def)=>!store.keys[k]?'<span class="mut">pas de cl�
   return `<b>État des objectifs de cours</b> · ${miss?miss+' action(s) sans objectif':'tous chargés'}<br>FMP : ${st('fmp',store.fmpSt,'pas encore utilisé')}<br>Alpha Vantage : ${st('av',store.avFull===today()?'quota du jour atteint, reprise demain':store.avSt,'pas encore utilisé')}`}
 function status(){const el=$('#st');let t,on=false;
   if(demo())t='Mode démonstration : cours simulés';
+  else if(offline)t='Hors connexion';
   else if(wsOk&&Date.now()-lastTick<60000){on=true;t='Temps réel connecté'}
   else if(wsOk)t='Temps réel connecté, en attente de transactions';
   else t='Temps réel déconnecté';
-  if(!demo()){const n=+store.set.every;t+=lastRef?` · mis à jour à ${hm(lastRef)}`:'';t+=n?` · auto toutes les ${n===60?'heures':n+' min'}`:' · actualisation manuelle'}
+  if(!demo()&&!offline){const n=+store.set.every;t+=lastRef?` · mis à jour à ${hm(lastRef)}`:'';t+=n?` · auto toutes les ${n===60?'heures':n+' min'}`:' · actualisation manuelle'}
   const busy=store.list.filter(s=>D[s]&&D[s].loading).length;if(busy)t+=` · chargement de ${busy} action(s)…`;
-  if(!demo()&&(store.fmpFull===today()||store.avFull===today())&&store.list.some(x=>D[x]&&D[x].an&&D[x].an.tgt==null))t+=' · quota objectifs de cours atteint, suite demain';
+  if(!demo()&&!offline&&(store.fmpFull===today()||store.avFull===today())&&store.list.some(x=>D[x]&&D[x].an&&D[x].an.tgt==null))t+=' · quota objectifs de cours atteint, suite demain';
   if(note)t+=' · '+note;
-  el.innerHTML=`<i class="${on?'on':''}"></i><span>${esc(t)}</span>`;$('#demo').style.display=demo()?'block':'none'}
+  el.innerHTML=`<i class="${on?'on':''}"${offline&&!demo()?' style="background:rgba(255,255,255,.45)"':''}></i><span>${esc(t)}</span>`;$('#demo').style.display=demo()?'block':'none';
+  const of=$('#off');if(offline&&!demo()){of.style.display='block';of.innerHTML=`<b>Hors connexion.</b> Tu vois les dernières données enregistrées, mises à jour le ${esc(dtf(store.lastOk))}. Tout se remet à jour dès que la connexion revient.`}else of.style.display='none'}
+addEventListener('offline',()=>{offline=true;status()});
+addEventListener('online',()=>{offline=false;status();if(!demo()){connectWS();loadAll(false)}});
 function drawPf(){const L=store.list.map(plOf).filter(Boolean),el=$('#pf');if(!L.length){el.style.display='none';return}
   const v=L.reduce((x,o)=>x+o.v,0),c=L.reduce((x,o)=>x+o.cost,0),dy=L.reduce((x,o)=>x+(o.day||0),0);
   el.style.display='block';el.innerHTML=`<span class="mut">Mon portefeuille (${L.length} position${L.length>1?'s':''})</span><b>${usd(v)}</b><span class="${cls(v-c)}">${sgn(v-c)} (${pct(c?v/c-1:null)}) au total</span> · <span class="${cls(dy)}">${sgn(dy)} aujourd'hui</span>`}
@@ -426,6 +442,7 @@ const RNG=['1D','5D','1M','6M','YTD','1Y','5Y','ALL'],RL={'1D':'1J','5D':'5J','1
 const LONG={'1D':'du jour','5D':'sur 5 jours','1M':'sur 1 mois','6M':'sur 6 mois',YTD:'depuis le 1er janvier','1Y':'sur 1 an','5Y':'sur 5 ans',ALL:'depuis le début'};
 const RC={'1D':{iv:'5min',n:200,ttl:180e3},'5D':{iv:'30min',n:90,ttl:600e3},'5Y':{iv:'1week',n:262,ttl:864e5},ALL:{iv:'1month',n:600,ttl:864e5}};
 let icR=RNG.includes(store.set.rng)?store.set.rng:'1D',icFull=false,scrub=false;const IC={};
+for(const k in(store.ic||{})){try{IC[k]={at:store.ic[k].at,pts:store.ic[k].p.map(([t,c,v])=>({t,c,v}))}}catch(e){}}
 async function tdBars(s,iv,n){const j=await getJSON(`https://api.twelvedata.com/time_series?symbol=${E(s)}&interval=${iv}&outputsize=${n}&timezone=UTC&apikey=${E(store.keys.td)}`);if(j.status==='error'||!j.values)throw new Error(j.message||'pas de données');
   return j.values.map(v=>({t:Date.parse(v.datetime.length>10?v.datetime.replace(' ','T')+'Z':v.datetime+'T21:00:00Z'),c:+v.close,v:+v.volume||0})).reverse()}
 const nyDay=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/New_York'});
@@ -435,7 +452,7 @@ function demoBars(d,r){const p=d.quote.c,R=rng(r==='1D'?11:23),N=r==='1D'?60:130
 async function ensure(s){const r=icR,c=RC[r];if(!c)return;const k=s+r,e=IC[k];if(e&&Date.now()-e.at<c.ttl)return;
   if(demo()){const d=D[s];if(!d||!d.quote||!d.candles)return;IC[k]={at:Date.now(),pts:c.iv.includes('min')?demoBars(d,r):dayPts(d.candles)};return}
   if(e)e.at=Date.now();else IC[k]={at:Date.now(),pts:null};
-  try{const pts=await qTD(()=>tdBars(s,c.iv,c.n));IC[k]={at:Date.now(),pts}}catch(err){IC[k].err=err.message}
+  try{const pts=await qTD(()=>tdBars(s,c.iv,c.n));IC[k]={at:Date.now(),pts};store.ic=store.ic||{};store.ic[k]={at:Date.now(),p:pts.map(x=>[x.t,+x.c.toFixed(4),x.v])};save()}catch(err){IC[k].err=err.message}
   if(sel===s&&icR===r&&!scrub)drawIC()}
 function getPts(s){const d=D[s];if(!d)return null;const r=icR;
   if(RC[r]){const e=IC[s+r];if(!e||!e.pts||!e.pts.length)return null;let p=e.pts;
@@ -453,7 +470,7 @@ const tLong=t=>icR==='1D'||icR==='5D'?new Date(t).toLocaleDateString('fr-BE',{we
 function drawIC(){const S=$('#cI');if(!S)return;const s=sel,d=D[s];ensure(s);const e=IC[s+icR],pts=getPts(s);
   const W=S.clientWidth||600,H=+S.getAttribute('height'),vh=Math.round(H*.17),top=12,bot=24,ch=H-vh-bot-top-6,pr=4;S.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const P=$('#icP'),C=$('#icC'),T=$('#icT');
-  if(!pts||pts.length<2){S.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mut)" font-size="14">${esc(e&&e.err?'Indisponible : '+e.err:'Chargement…')}</text>`;P.textContent='';C.textContent='';T.textContent='';S.onpointermove=S.onpointerdown=null;return}
+  if(!pts||pts.length<2){S.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mut)" font-size="14">${esc(offline&&!demo()?'Hors connexion : ce graphique n\'a pas encore été enregistré':e&&e.err?'Indisponible : '+e.err:'Chargement…')}</text>`;P.textContent='';C.textContent='';T.textContent='';S.onpointermove=S.onpointerdown=null;return}
   const ref=icR==='1D'&&d.quote&&d.quote.pc?d.quote.pc:pts[0].c,cs=pts.map(x=>x.c),mx=Math.max(...cs),mn=Math.min(...cs),hi=Math.max(mx,ref),lo=Math.min(mn,ref),pad=(hi-lo)*.1||ref*.01,y0=lo-pad,y1=hi+pad;
   let xs;if(icR==='1D'){const a=pts[0].t,b=Math.max(a+385*60e3,pts[pts.length-1].t);xs=pts.map(p=>(p.t-a)/(b-a)*(W-pr))}else xs=pts.map((_,k)=>k/(pts.length-1)*(W-pr));
   const Y=v=>top+(y1-v)/(y1-y0)*ch,ry=Y(ref),ln=pts.map((p,k)=>(k?'L':'M')+xs[k].toFixed(1)+','+Y(p.c).toFixed(1)).join(''),ar=ln+`L${xs[xs.length-1]},${ry}L${xs[0]},${ry}Z`;
@@ -471,7 +488,7 @@ function drawIC(){const S=$('#cI');if(!S)return;const s=sel,d=D[s];ensure(s);con
   g+=`<g id="icS" style="display:none"><line id="icL" y1="${top}" y2="${H-bot}" stroke="var(--ink)" stroke-width="1" opacity=".5"/><circle id="icD" r="5" stroke="var(--bg)" stroke-width="2"/></g>`;
   S.innerHTML=g;
   const head=k=>{const i=k??pts.length-1,v=pts[i].c,dv=v-ref;P.textContent=usd(v);C.textContent=`${sgn(dv)} (${pct(dv/ref,2)})`;C.className=cls(dv);
-    T.textContent=k==null?`Variation ${LONG[icR]}${icR==='1D'?' par rapport à la clôture précédente':''} · glisse le doigt sur la courbe`:tLong(pts[i].t)};
+    T.textContent=k==null?(offline&&!demo()?`Hors connexion · dernières données enregistrées · variation ${LONG[icR]}`:`Variation ${LONG[icR]}${icR==='1D'?' par rapport à la clôture précédente':''} · glisse le doigt sur la courbe`):tLong(pts[i].t)};
   head(null);
   const mv=ev=>{const r=S.getBoundingClientRect(),x=(ev.clientX-r.left)*W/r.width;let k=0,b=1e9;xs.forEach((v,j)=>{const dd=Math.abs(v-x);if(dd<b){b=dd;k=j}});scrub=true;
     const gS=S.querySelector('#icS'),L=S.querySelector('#icL'),Dt=S.querySelector('#icD');gS.style.display='';L.setAttribute('x1',xs[k]);L.setAttribute('x2',xs[k]);Dt.setAttribute('cx',xs[k]);Dt.setAttribute('cy',Y(pts[k].c));Dt.setAttribute('fill',pts[k].c>=ref?'var(--up)':'var(--dn)');head(k)};
@@ -523,7 +540,7 @@ $('#det').addEventListener('submit',e=>{if(e.target.id!=='fMine')return;e.preven
   if(A||B)store.alerts[sel]={above:A,below:B};else delete store.alerts[sel];if(D[sel])D[sel].lastP=D[sel].an&&D[sel].an.p;save();toast('Enregistré');draw()});
 $('#sSort').value=store.set.sort;$('#sSort').addEventListener('change',e=>{store.set.sort=e.target.value;save();drawList()});
 $('#fAdd').addEventListener('submit',async e=>{e.preventDefault();const raw=$('#iAdd').value.trim();if(!raw)return;let s=raw.toUpperCase();
-  if(!demo()){$('#iAdd').disabled=true;const r=await resolveTicker(raw);$('#iAdd').disabled=false;if(!r){note=`Aucune action US trouvée pour « ${raw} »`;toast(note);status();return}if(r.symbol!==s)toast(`« ${raw} » → ${r.symbol} (${r.name||''})`);s=r.symbol}
+  if(!demo()){$('#iAdd').disabled=true;const r=await resolveTicker(raw);$('#iAdd').disabled=false;if(!r){note=offline?'Hors connexion : impossible d\'ajouter une action pour l\'instant':`Aucune action US trouvée pour « ${raw} »`;toast(note);status();return}if(r.symbol!==s)toast(`« ${raw} » → ${r.symbol} (${r.name||''})`);s=r.symbol}
   else if(!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(s))return;
   $('#iAdd').value='';if(!store.list.includes(s)){store.list.push(s);save();sub(s);load(s)}sel=s;draw()});
 $('#bRef').addEventListener('click',()=>{note='';if(demo())loadAll(true);else loadAll(true)});
@@ -536,6 +553,15 @@ $('#bNotif').addEventListener('click',async()=>{const m=$('#notifMsg');if(!windo
 $('#fKeys').addEventListener('submit',e=>{e.preventDefault();const nk={fh:$('#kFh').value.trim(),td:$('#kTd').value.trim(),av:$('#kAv').value.trim(),fmp:$('#kFmp').value.trim()},changed=JSON.stringify(nk)!==JSON.stringify(store.keys);
   store.keys=nk;store.set.every=+$('#sEvery').value;store.set.alertScore=$('#cScore').checked;if(changed){delete store.avFull;delete store.fmpFull;delete store.fmpPaid;delete store.fmpSt;delete store.avSt}save();dlg.classList.remove('open');schedule();
   if(changed){for(const s in D)delete D[s];connectWS();prime();loadAll(false)}draw()});
+const b64e=t=>btoa(unescape(encodeURIComponent(t))),b64d=t=>decodeURIComponent(escape(atob(t)));
+$('#bExp').addEventListener('click',async()=>{const code='RADAR1:'+b64e(JSON.stringify({keys:store.keys,list:store.list,pos:store.pos,alerts:store.alerts,set:store.set})),ta=$('#tCode'),m=$('#expMsg');ta.value=code;
+  try{await navigator.clipboard.writeText(code);m.textContent='Code copié ('+store.list.length+' favoris, '+Object.keys(store.pos).length+' positions). Colle-le dans Notes.'}catch(e){ta.focus();ta.select();m.textContent='Copie automatique impossible : le code est affiché ci-dessus, sélectionne-le et copie-le.'}});
+$('#bImp').addEventListener('click',()=>{const m=$('#expMsg'),v=$('#tCode').value.replace(/\s+/g,'');let o;
+  try{if(!v.startsWith('RADAR1:'))throw 0;o=JSON.parse(b64d(v.slice(7)));if(!o||!o.keys||!Array.isArray(o.list))throw 0}catch(e){m.textContent='Code invalide : vérifie que tu as copié le code en entier (il commence par RADAR1:).';return}
+  const num=x=>isFinite(+x)&&+x>0?+x:null,pos={},alerts={};for(const k in o.pos||{}){const q=num(o.pos[k].q),p=num(o.pos[k].p);if(q&&p)pos[k]={q,p}}for(const k in o.alerts||{}){const a=num(o.alerts[k].above),b=num(o.alerts[k].below);if(a||b)alerts[k]={above:a,below:b}}
+  store.keys=Object.assign({fh:'',td:'',av:'',fmp:''},o.keys);store.list=o.list.filter(x=>typeof x==='string'&&/^[A-Z][A-Z0-9.\-]{0,9}$/.test(x));store.pos=pos;store.alerts=alerts;Object.assign(store.set,o.set||{});
+  delete store.avFull;delete store.fmpFull;delete store.fmpPaid;save();sel=store.list[0]||null;icR=RNG.includes(store.set.rng)?store.set.rng:'1D';$('#sSort').value=store.set.sort;
+  dlg.classList.remove('open');for(const k in D)delete D[k];connectWS();prime();loadAll(false);schedule();draw();toast(`Réglages restaurés : ${store.list.length} favoris, ${Object.keys(pos).length} positions, ${Object.keys(alerts).length} alertes`)});
 $('#bEmbed').addEventListener('click',()=>{
   const keys={fh:$('#kFh').value.trim()||store.keys.fh,td:$('#kTd').value.trim()||store.keys.td,av:$('#kAv').value.trim()||store.keys.av,fmp:$('#kFmp').value.trim()||store.keys.fmp};
   if(!keys.fh||!keys.td){$('#embMsg').textContent='Colle d\'abord au moins les clés Finnhub et Twelve Data.';return}
