@@ -143,6 +143,7 @@ Sources : cours en temps réel, consensus des analystes, actualités et dates de
   <label>Twelve Data (historique) <a href="https://twelvedata.com/pricing" target="_blank" rel="noopener">obtenir une clé</a><input id="kTd" autocomplete="off"></label>
   <label>Financial Modeling Prep (objectifs de cours, ~250 requêtes/jour, facultatif) <a href="https://site.financialmodelingprep.com/developer/docs" target="_blank" rel="noopener">obtenir une clé</a><input id="kFmp" autocomplete="off"></label>
   <label>Alpha Vantage (objectifs de cours de secours et PER, 25 requêtes/jour, facultatif) <a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener">obtenir une clé</a><input id="kAv" autocomplete="off"></label>
+  <div id="diag" style="font-size:13px;background:var(--card);border-radius:8px;padding:10px 12px"></div>
   <h4>Actualisation et alertes</h4>
   <label>Actualiser automatiquement toutes les
     <select id="sEvery"><option value="1">1 minute</option><option value="2">2 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 heure</option><option value="0">Jamais (bouton Actualiser seulement)</option></select></label>
@@ -192,7 +193,7 @@ function notify(title,body){toast(title+' · '+body);try{if(window.Notification&
 /* ---------- files d'attente (quotas gratuits) ---------- */
 function queue(gap){let last=0,chain=Promise.resolve();return fn=>{const p=chain.then(async()=>{const w=last+gap-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));last=Date.now();return fn()});chain=p.catch(()=>{});return p}}
 const qTD=queue(8000),qAV=queue(13000),qFH=queue(1100),qFMP=queue(1500);
-async function getJSON(u){const r=await fetch(u);if(r.status===429)throw new Error('quota dépassé');if(r.status===401||r.status===403)throw new Error('clé refusée ou accès payant');if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function getJSON(u){const r=await fetch(u);if(r.status===429)throw new Error('quota dépassé');if(r.status===401||r.status===403)throw new Error('clé refusée');if(r.status===402)throw new Error('réservé aux offres payantes');if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
 const E=encodeURIComponent,fk=()=>E(store.keys.fh);
 async function tdSeries(s){const j=await getJSON(`https://api.twelvedata.com/time_series?symbol=${E(s)}&interval=1day&outputsize=320&apikey=${E(store.keys.td)}`);if(j.status==='error'||!j.values)throw new Error('Twelve Data : '+(j.message||'pas de données'));return j.values.map(v=>({t:v.datetime.slice(0,10),o:+v.open,h:+v.high,l:+v.low,c:+v.close,v:+v.volume})).reverse()}
 async function fhQuote(s){const j=await getJSON(`https://finnhub.io/api/v1/quote?symbol=${E(s)}&token=${fk()}`);if(!j||!j.c)throw new Error('Finnhub : symbole inconnu');return j}
@@ -201,7 +202,7 @@ async function fhProfile(s){const j=await getJSON(`https://finnhub.io/api/v1/sto
 async function fhRec(s){const j=await getJSON(`https://finnhub.io/api/v1/stock/recommendation?symbol=${E(s)}&token=${fk()}`);const r=Array.isArray(j)&&j[0];return r?{sb:r.strongBuy,b:r.buy,h:r.hold,s:r.sell,ss:r.strongSell,period:r.period}:null}
 async function fhNews(s){const t=new Date(),f=new Date(Date.now()-7*864e5);const j=await getJSON(`https://finnhub.io/api/v1/company-news?symbol=${E(s)}&from=${ymd(f)}&to=${ymd(t)}&token=${fk()}`);return(Array.isArray(j)?j:[]).filter(n=>n.headline&&/^https?:\/\//.test(n.url||'')).slice(0,6).map(n=>({h:n.headline,u:n.url,src:n.source,t:n.datetime}))}
 async function fhEarn(s){const f=new Date(),t=new Date(Date.now()+90*864e5);const j=await getJSON(`https://finnhub.io/api/v1/calendar/earnings?from=${ymd(f)}&to=${ymd(t)}&symbol=${E(s)}&token=${fk()}`);const L=(j&&j.earningsCalendar||[]).filter(x=>x.date>=today()).sort((a,b)=>a.date<b.date?-1:1);return L[0]?{date:L[0].date,hour:L[0].hour,eps:L[0].epsEstimate}:{date:null}}
-async function fmpTarget(s){const j=await getJSON(`https://financialmodelingprep.com/stable/price-target-consensus?symbol=${E(s)}&apikey=${E(store.keys.fmp)}`);const r=Array.isArray(j)?j[0]:null;if(!r){if(j&&(j['Error Message']||j.error))throw new Error('FMP : accès refusé');return null}return r.targetConsensus?{target:+r.targetConsensus,hi:+r.targetHigh||null,lo:+r.targetLow||null}:null}
+async function fmpTarget(s){const j=await getJSON(`https://financialmodelingprep.com/stable/price-target-consensus?symbol=${E(s)}&apikey=${E(store.keys.fmp)}`);const r=Array.isArray(j)?j[0]:null;if(!r){const m=j&&(j['Error Message']||j.error||j.message);if(m)throw new Error(/limit/i.test(m)?'quota du jour atteint':/premium|subscription|upgrade|plan/i.test(m)?'réservé aux offres payantes':String(m).slice(0,120));return null}return r.targetConsensus?{target:+r.targetConsensus,hi:+r.targetHigh||null,lo:+r.targetLow||null}:null}
 async function avOv(s){const j=await getJSON(`https://www.alphavantage.co/query?function=OVERVIEW&symbol=${E(s)}&apikey=${E(store.keys.av)}`);if(j.Note||j.Information)throw new Error('Alpha Vantage : quota du jour atteint');if(!j.Symbol)return null;const n=k=>{const v=parseFloat(j[k]);return isFinite(v)?v:null};return{name:j.Name,sector:j.Sector,target:n('AnalystTargetPrice'),sb:n('AnalystRatingStrongBuy')||0,b:n('AnalystRatingBuy')||0,h:n('AnalystRatingHold')||0,s:n('AnalystRatingSell')||0,ss:n('AnalystRatingStrongSell')||0,pe:n('PERatio')}}
 async function resolveTicker(q){if(demo())return{symbol:q.toUpperCase()};try{const r=await qFH(()=>fhSearch(q));return r?{symbol:r.symbol,name:r.description}:null}catch(e){return null}}
 
@@ -232,9 +233,9 @@ async function load(s,force){
   d.earn=await get('earn',12*3600e3,qFH,()=>fhEarn(s));
   d.news=await get('news',30*60e3,qFH,()=>fhNews(s));
   d.candles=await get('candles',6*3600e3,qTD,()=>tdSeries(s));
-  if(store.keys.fmp&&store.fmpFull!==today()&&(!c.tg||now-(c.tgAt||0)>24*3600e3)){try{const t=await qFMP(()=>fmpTarget(s));if(t){c.tg=t;c.tgAt=Date.now()}}catch(e){if(/quota|refus/.test(e.message)){store.fmpFull=today()}}}
+  if(store.keys.fmp&&!store.fmpPaid&&store.fmpFull!==today()&&(!c.tg||now-(c.tgAt||0)>24*3600e3)){try{const t=await qFMP(()=>fmpTarget(s));if(t){c.tg=t;c.tgAt=Date.now();store.fmpSt='OK, objectifs reçus ('+hm(Date.now())+')'}else store.fmpSt='OK, mais pas d\'objectif pour '+s}catch(e){store.fmpSt=e.message;if(/payant|refus/.test(e.message))store.fmpPaid=true;else store.fmpFull=today()}}
   d.tg=c.tg;
-  if(store.keys.av&&store.avFull!==today()&&!d.tg&&(!c.ov||now-(c.ovAt||0)>24*3600e3)){try{const o=await qAV(()=>avOv(s));if(o){c.ov=o;c.ovAt=Date.now()}}catch(e){if(/quota/.test(e.message))store.avFull=today()}}
+  if(store.keys.av&&store.avFull!==today()&&!d.tg&&(!c.ov||now-(c.ovAt||0)>24*3600e3)){try{const o=await qAV(()=>avOv(s));if(o){c.ov=o;c.ovAt=Date.now();store.avSt='OK ('+hm(Date.now())+')'}}catch(e){store.avSt=e.message.replace('Alpha Vantage : ','');if(/quota/.test(e.message))store.avFull=today()}}
   d.ov=c.ov;save();
   d.err=errs.join(' · ')||null;d.loading=false;analyse(s);draw();
 }
@@ -313,7 +314,7 @@ function analyse(s){const d=D[s];if(!d)return;const cs=series(d);if(!cs||cs.leng
   if(p<bl[i])S.push([1,'Cours sous la bande de Bollinger basse : excès de baisse']);if(p>bu[i])S.push([-1,'Cours au-dessus de la bande de Bollinger haute : excès de hausse']);
   if(p<=sup*1.03)S.push([1,`Proche du support à 60 jours (${usd(sup)})`]);if(p>=res*.98)S.push([0,`Proche de la résistance à 60 jours (${usd(res)})`]);
   if(vRel&&vRel>=1.8)S.push([cs[i].c>=cs[i-1].c?1:-1,`Volume ${fmt(vRel,1)}× supérieur à la moyenne : mouvement soutenu par les acheteurs${cs[i].c>=cs[i-1].c?'':' — ici des vendeurs'}`]);
-  if(up==null){A+=8;S.push([0,!store.keys.fmp&&!store.keys.av?'Pas d\'objectif de cours (ajoute une clé FMP ou Alpha Vantage)':'Objectif de cours pas encore chargé (quota du jour atteint ou action non couverte)'])}
+  if(up==null){A+=8;S.push([0,!store.keys.fmp&&!store.keys.av?'Pas d\'objectif de cours : ajoute une clé FMP (Réglages)':'Objectif de cours pas encore chargé : voir l\'état dans Réglages'])}
   else{A+=up>=.25?20:up>=.15?15:up>=.08?10:up>=0?5:0;S.push([up>=.1?1:up>=0?0:-1,`Objectif moyen des analystes ${usd(tgt)}, soit ${pct(up)} de potentiel`])}
   if(buyR==null)A+=4;else{A+=buyR>=.7?10:buyR>=.5?6:buyR>=.3?3:0;S.push([buyR>=.6?1:buyR>=.4?0:-1,`${fmt(buyR*100,0)} % des ${tot} analystes recommandent d'acheter`])}
   F=fcChg>=.05?15:fcChg>=.02?11:fcChg>=0?7:fcChg>=-.03?3:0;S.push([fcChg>=.02?1:fcChg>=-.02?0:-1,`Projection à 1 mois : ${pct(fcChg)} (régularité de la tendance R² = ${fmt(r2,2)})`]);
@@ -332,6 +333,8 @@ const verdict=s=>s>=70?['g','Opportunité intéressante','Les signaux techniques
 const plOf=s=>{const ps=store.pos[s],d=D[s],q=d&&d.quote;if(!ps||!ps.q||!q)return null;const v=ps.q*q.c,cost=ps.q*ps.p;return{v,cost,pl:v-cost,plp:cost?v/cost-1:null,day:q.pc?ps.q*(q.c-q.pc):null}};
 
 /* ---------- affichage ---------- */
+function diag(){const st=(k,v,def)=>!store.keys[k]?'<span class="mut">pas de clé</span>':esc(v||def);const miss=store.list.filter(x=>D[x]&&D[x].an&&D[x].an.tgt==null).length;
+  return `<b>État des objectifs de cours</b> · ${miss?miss+' action(s) sans objectif':'tous chargés'}<br>FMP : ${st('fmp',store.fmpSt,'pas encore utilisé')}<br>Alpha Vantage : ${st('av',store.avFull===today()?'quota du jour atteint, reprise demain':store.avSt,'pas encore utilisé')}`}
 function status(){const el=$('#st');let t,on=false;
   if(demo())t='Mode démonstration : cours simulés';
   else if(wsOk&&Date.now()-lastTick<60000){on=true;t='Temps réel connecté'}
@@ -436,13 +439,13 @@ $('#fAdd').addEventListener('submit',async e=>{e.preventDefault();const raw=$('#
   $('#iAdd').value='';if(!store.list.includes(s)){store.list.push(s);save();sub(s);load(s)}sel=s;draw()});
 $('#bRef').addEventListener('click',()=>{note='';if(demo())loadAll(true);else loadAll(true)});
 const dlg=$('#dlg');
-$('#bKeys').addEventListener('click',()=>{$('#kFh').value=store.keys.fh;$('#kTd').value=store.keys.td;$('#kAv').value=store.keys.av;$('#kFmp').value=store.keys.fmp||'';$('#sEvery').value=String(store.set.every);$('#cScore').checked=!!store.set.alertScore;dlg.classList.add('open');$('#kFh').focus()});
+$('#bKeys').addEventListener('click',()=>{$('#kFh').value=store.keys.fh;$('#kTd').value=store.keys.td;$('#kAv').value=store.keys.av;$('#kFmp').value=store.keys.fmp||'';$('#sEvery').value=String(store.set.every);$('#cScore').checked=!!store.set.alertScore;$('#diag').innerHTML=diag();dlg.classList.add('open');$('#kFh').focus()});
 $('#bCancel').addEventListener('click',()=>dlg.classList.remove('open'));
 dlg.addEventListener('keydown',e=>{if(e.key==='Escape')dlg.classList.remove('open')});
 $('#bNotif').addEventListener('click',async()=>{const m=$('#notifMsg');if(!window.Notification){m.textContent='Ce navigateur ne permet pas les notifications ici. Sur iPhone : installe l\'app sur l\'écran d\'accueil puis réessaie depuis l\'app.';return}
   try{const r=await Notification.requestPermission();m.textContent=r==='granted'?'Notifications activées.':'Notifications refusées : les alertes resteront visibles dans l\'app.'}catch(e){m.textContent='Impossible d\'activer les notifications ici.'}});
 $('#fKeys').addEventListener('submit',e=>{e.preventDefault();const nk={fh:$('#kFh').value.trim(),td:$('#kTd').value.trim(),av:$('#kAv').value.trim(),fmp:$('#kFmp').value.trim()},changed=JSON.stringify(nk)!==JSON.stringify(store.keys);
-  store.keys=nk;store.set.every=+$('#sEvery').value;store.set.alertScore=$('#cScore').checked;if(changed){delete store.avFull;delete store.fmpFull}save();dlg.classList.remove('open');schedule();
+  store.keys=nk;store.set.every=+$('#sEvery').value;store.set.alertScore=$('#cScore').checked;if(changed){delete store.avFull;delete store.fmpFull;delete store.fmpPaid;delete store.fmpSt;delete store.avSt}save();dlg.classList.remove('open');schedule();
   if(changed){for(const s in D)delete D[s];connectWS();prime();loadAll(false)}draw()});
 $('#bEmbed').addEventListener('click',()=>{
   const keys={fh:$('#kFh').value.trim()||store.keys.fh,td:$('#kTd').value.trim()||store.keys.td,av:$('#kAv').value.trim()||store.keys.av,fmp:$('#kFmp').value.trim()||store.keys.fmp};
