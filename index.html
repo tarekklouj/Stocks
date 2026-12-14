@@ -2,7 +2,14 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Radar">
+<meta name="theme-color" content="#1d2bd8">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Radar boursier</title>
 <meta name="claude:search" content="Application d'analyse d'actions US d'une liste de favoris. Elle affiche les cours en temps réel, l'analyse technique (RSI, MACD, moyennes mobiles, Bollinger), l'objectif de cours des analystes, une projection à un mois et un score d'opportunité de 0 à 100. Style tableau de bord boursier sobre, comme un écran de suivi de portefeuille.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,9 +32,10 @@ input{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:
 
 <style>
 header{background:var(--acc);color:#fff}
-header .in{max-width:1240px;margin:auto;padding:18px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+header .in{max-width:1240px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 18px calc(16px + env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 header h1{font-size:clamp(32px,5vw,44px);flex:1 1 auto}
 header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+@media(max-width:600px){header h1{width:100%}header button{flex:1}}
 #st{font-size:14px;display:flex;align-items:center;gap:8px;width:100%}
 #st i{width:10px;height:10px;border-radius:50%;background:#ffd34d;display:inline-block}
 #st i.on{background:#5dff9e;box-shadow:0 0 0 4px rgba(93,255,158,.25)}
@@ -97,7 +105,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:6px 0;border
 </main>
 
 <style>
-footer{max-width:1240px;margin:auto;padding:8px 16px 32px;color:var(--mut);font-size:13px}
+footer{max-width:1240px;margin:auto;padding:8px 16px calc(32px + env(safe-area-inset-bottom));color:var(--mut);font-size:13px}
 #dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;padding:16px;z-index:9}
 #dlg.open{display:grid}
 #dlg form{background:var(--bg);border-radius:14px;padding:20px;max-width:520px;width:100%;display:grid;gap:12px}
@@ -316,7 +324,7 @@ function charts(){const d=D[sel];if(!d||!d.an)return;const a=d.an,V=180,n=a.c.le
 const ro=new ResizeObserver(()=>charts());ro.observe($('#det'));
 
 /* ---------- événements ---------- */
-$('#list').addEventListener('click',e=>{const b=e.target.closest('.row');if(!b)return;sel=b.dataset.s;drawList();drawDetail()});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('.row');if(!b)return;sel=b.dataset.s;drawList();drawDetail();if(innerWidth<=860)$('#det').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 $('#det').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const s=b.dataset.rm;store.list=store.list.filter(x=>x!==s);delete D[s];unsub(s);save();sel=store.list[0]||null;draw()});
 $('#fAdd').addEventListener('submit',e=>{e.preventDefault();const s=$('#iAdd').value.trim().toUpperCase();if(!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(s))return;$('#iAdd').value='';if(!store.list.includes(s)){store.list.push(s);save();sub(s);load(s)}sel=s;draw()});
 $('#bRef').addEventListener('click',()=>loadAll(true));
