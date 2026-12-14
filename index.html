@@ -118,16 +118,25 @@ Sources : cours en temps réel et consensus des analystes par Finnhub, historiqu
   <label>Twelve Data (historique) <a href="https://twelvedata.com/pricing" target="_blank" rel="noopener">obtenir une clé</a><input id="kTd" autocomplete="off"></label>
   <label>Alpha Vantage (objectif de cours, facultatif) <a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener">obtenir une clé</a><input id="kAv" autocomplete="off"></label>
   <div class="act"><button type="button" id="bCancel">Annuler</button><button type="submit" class="pri">Enregistrer</button></div>
+  <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:4px 0">
+  <p style="margin:0;font-size:14px"><b>Utiliser l'app sur tous tes PC</b><br><span class="mut">Télécharge une copie de l'app qui contient tes clés et tes favoris. Remplace l'ancien fichier par celui-ci, puis copie-le sur tes autres PC (clé USB, OneDrive, Google Drive…). Ne le publie pas sur Internet : tes clés y sont lisibles.</span></p>
+  <button type="button" id="bEmbed">Télécharger l'app avec mes clés</button>
+  <p id="embMsg" class="mut" style="margin:0;font-size:13px" aria-live="polite"></p>
 </form>
 </div>
 
+<script id="cfg" type="application/json">{}</script>
 <script>
 {
+const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='radar-bourse-v1';
 let store={keys:{fh:'',td:'',av:''},list:['AAPL','MSFT','NVDA','AMZN','GOOGL','META','TSLA'],cache:{}};
+let CFG={};try{CFG=JSON.parse($('#cfg').textContent)||{}}catch(e){}
+if(CFG.list&&CFG.list.length)store.list=CFG.list;
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)store=Object.assign(store,s)}catch(e){}
+if(CFG.keys)for(const k of['fh','td','av'])if(!store.keys[k]&&CFG.keys[k])store.keys[k]=CFG.keys[k];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
 const D={};let sel=store.list[0]||null;const dirty=new Set();
 const demo=()=>!(store.keys.fh&&store.keys.td);
@@ -316,6 +325,14 @@ $('#bKeys').addEventListener('click',()=>{$('#kFh').value=store.keys.fh;$('#kTd'
 $('#bCancel').addEventListener('click',()=>dlg.classList.remove('open'));
 dlg.addEventListener('keydown',e=>{if(e.key==='Escape')dlg.classList.remove('open')});
 $('#fKeys').addEventListener('submit',e=>{e.preventDefault();store.keys={fh:$('#kFh').value.trim(),td:$('#kTd').value.trim(),av:$('#kAv').value.trim()};save();dlg.classList.remove('open');for(const s in D)delete D[s];connectWS();loadAll(false)});
+
+$('#bEmbed').addEventListener('click',()=>{
+  const keys={fh:$('#kFh').value.trim()||store.keys.fh,td:$('#kTd').value.trim()||store.keys.td,av:$('#kAv').value.trim()||store.keys.av};
+  if(!keys.fh||!keys.td){$('#embMsg').textContent='Colle d\'abord au moins les clés Finnhub et Twelve Data.';return}
+  const json=JSON.stringify({keys,list:store.list}).replace(/</g,'\\u003c');
+  const html=SRC.replace(/<script id="cfg" type="application\/json">[\s\S]*?<\/script>/,()=>`<script id="cfg" type="application/json">${json}<\/script>`);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='Radar boursier.html';document.body.appendChild(a);a.click();a.remove();
+  $('#embMsg').textContent='Fichier téléchargé : il contient tes clés et tes '+store.list.length+' favoris.'});
 
 draw();connectWS();loadAll(false);
 }
