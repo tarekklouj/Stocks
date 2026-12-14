@@ -139,6 +139,13 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:6px 0;border
 .news{list-style:none;padding:0;margin:0;display:grid;gap:10px}.news a{color:var(--ink);font-weight:500;text-decoration:none}.news a:hover{text-decoration:underline}.news small{display:block;color:var(--mut);font-size:13px}
 .mine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mine label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 .mine .res{grid-column:1/-1;font-size:15px}
+.rfx{border-radius:16px;padding:16px;background:var(--card);border-left:5px solid var(--mut)}.rfx.g{border-color:var(--up);background:linear-gradient(135deg,color-mix(in srgb,var(--up) 14%,var(--card)),var(--card))}.rfx.o{border-color:var(--warn)}.rfx.r{border-color:var(--dn)}
+.rfx .rv{font-size:19px;font-weight:700;margin:0 0 10px}.rfx.g .rv{color:var(--up)}.rfx.o .rv{color:var(--warn)}.rfx.r .rv{color:var(--dn)}
+.rfx .sigs li{background:var(--bg)}
+.calc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.calc label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.calc .res{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.calc .res div{background:var(--bg);border-radius:12px;padding:10px 12px}.calc .res span{display:block;font-size:12px;color:var(--mut)}.calc .res b{font-size:17px;font-variant-numeric:tabular-nums}.calc .res small{display:block;font-size:12px}
+.tag.g{background:var(--up);color:var(--on)}
+#pf .rf{margin:8px 0 0;font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}#pf .rf button{min-height:32px;padding:0 10px;border-radius:16px;background:var(--up);color:var(--on);border:0;font-weight:700}
 .mine button{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
 #det>.two>div,#det>div:has(>#cP){background:var(--card);border-radius:16px;padding:16px}
 #det>.two>div .sigs li{background:var(--bg)}
@@ -394,8 +401,23 @@ function analyse(s){const d=D[s];if(!d)return;const cs=series(d);if(!cs||cs.leng
 function checkAlerts(s){const d=D[s],a=d.an;if(!a)return;const p=a.p,al=store.alerts[s],lp=d.lastP;d.lastP=p;
   if(al&&lp!=null){if(al.above&&lp<al.above&&p>=al.above){notify(`${s} a dépassé ${usd(al.above)}`,`Cours actuel ${usd(p)}`);delete al.above;save()}
     if(al.below&&lp>al.below&&p<=al.below){notify(`${s} est passé sous ${usd(al.below)}`,`Cours actuel ${usd(p)}`);delete al.below;save()}}
+  const rf=reinf(s),rv=rf&&rf.v;if(rv==='g'&&d.prevRe&&d.prevRe!=='g')notify(`${s} : bon moment pour renforcer`,`Cours ${usd(p)} · ton prix d'achat ${usd(store.pos[s].p)}`);if(rv)d.prevRe=rv;
   if(store.set.alertScore&&d.prevScore!=null&&d.prevScore<70&&a.score>=70)notify(`${s} : opportunité intéressante`,`Score ${a.score}/100 à ${usd(p)}`)}
 const verdict=s=>s>=70?['g','Opportunité intéressante','Les signaux techniques, les analystes et la tendance vont dans le même sens.']:s>=50?['o','À surveiller','Signaux mitigés : attendre une confirmation avant d\'agir.']:['r','Pas d\'opportunité pour l\'instant','La majorité des signaux est défavorable.'];
+function reinf(s){const ps=store.pos[s],d=D[s],a=d&&d.an;if(!ps||!ps.q||!a)return null;
+  const p=a.p,v200=a.s200[a.s200.length-1],v50=a.s50[a.s50.length-1],R=a.r[a.r.length-1],H=a.hist[a.hist.length-1],Hp=a.hist[a.hist.length-2],why=[],warn=[];let n=0;
+  const tr=v200!=null?p>v200:p>v50;
+  if(tr){n+=2;why.push('Tendance de fond toujours haussière : le cours est au-dessus de sa moyenne 200 jours')}else warn.push('Le cours est sous sa moyenne 200 jours : la tendance de fond est baissière');
+  if(R<40){n+=tr?2:1;why.push(`RSI ${fmt(R,0)} : l'action a beaucoup baissé récemment, le prix est plus attractif`)}else if(R>65){n-=2;warn.push(`RSI ${fmt(R,0)} : l'action a déjà beaucoup monté, renforcer maintenant revient à acheter cher`)}
+  if(H>Hp){n+=1;why.push('Le MACD se redresse : la baisse ralentit')}else if(H<0){n-=1;warn.push('Le MACD reste baissier : la baisse continue')}
+  if(p<=a.sup*1.04){n+=1;why.push(`Proche du support à 60 jours (${usd(a.sup)}), un niveau où le cours a déjà rebondi`)}
+  if(a.up!=null){if(a.up>=.15){n+=2;why.push(`Objectif moyen des analystes ${usd(a.tgt)}, soit ${pct(a.up)} de potentiel`)}else if(a.up<.05){n-=1;warn.push(`Peu de potentiel jusqu'à l'objectif des analystes (${pct(a.up)})`)}}
+  if(a.buyR!=null){if(a.buyR>=.6){n+=1;why.push(`${fmt(a.buyR*100,0)} % des analystes conseillent d'acheter`)}else if(a.buyR<.4){n-=1;warn.push('Les analystes sont plutôt réservés')}}
+  if(p<ps.p)why.push(`Le cours (${usd(p)}) est sous ton prix d'achat (${usd(ps.p)}) : renforcer baisserait ton prix moyen`);
+  if(a.dE!=null&&a.dE>=0&&a.dE<=5){n-=1;warn.push(`Résultats ${a.dE===0?"aujourd'hui":a.dE===1?'demain':'dans '+a.dE+' jours'} : mieux vaut attendre la publication`)}
+  const fall=!tr&&H<0&&H<=Hp,v=fall?'r':n>=5&&a.score>=50?'g':n>=2?'o':'r';
+  const t=v==='g'?'Bon moment pour renforcer':v==='o'?'Renforcement possible, attends une confirmation':fall?'Ne renforce pas pour l\'instant : la baisse continue':'Pas le bon moment pour renforcer';
+  return{v,n,t,why,warn,fall}}
 const plOf=s=>{const ps=store.pos[s],d=D[s],q=d&&d.quote;if(!ps||!ps.q||!q)return null;const v=ps.q*q.c,cost=ps.q*ps.p;return{v,cost,pl:v-cost,plp:cost?v/cost-1:null,day:q.pc?ps.q*(q.c-q.pc):null}};
 
 /* ---------- affichage ---------- */
@@ -417,14 +439,14 @@ addEventListener('offline',()=>{offline=true;status()});
 addEventListener('online',()=>{offline=false;status();if(!demo()){connectWS();loadAll(false)}});
 function drawPf(){const L=store.list.map(plOf).filter(Boolean),el=$('#pf');if(!L.length){el.style.display='none';return}
   const v=L.reduce((x,o)=>x+o.v,0),c=L.reduce((x,o)=>x+o.cost,0),dy=L.reduce((x,o)=>x+(o.day||0),0);
-  el.style.display='block';el.innerHTML=`<span class="mut">Mon portefeuille (${L.length} position${L.length>1?'s':''})</span><b>${usd(v)}</b><span class="${cls(v-c)}">${sgn(v-c)} (${pct(c?v/c-1:null)}) au total</span> · <span class="${cls(dy)}">${sgn(dy)} aujourd'hui</span>`}
+  el.style.display='block';el.innerHTML=`<span class="mut">Mon portefeuille (${L.length} position${L.length>1?'s':''})</span><b>${usd(v)}</b><span class="${cls(v-c)}">${sgn(v-c)} (${pct(c?v/c-1:null)}) au total</span> · <span class="${cls(dy)}">${sgn(dy)} aujourd'hui</span>${(()=>{const R=store.list.filter(x=>{const r=reinf(x);return r&&r.v==='g'});return R.length?`<p class="rf">À renforcer : ${R.map(x=>`<button type="button" data-top="${esc(x)}">${esc(x)}</button>`).join(' ')}</p>`:''})()}`}
 function drawList(flash){
   const k=store.set.sort,val=s=>{const d=D[s]||{},a=d.an,q=d.quote;if(k==='chg')return q&&q.pc?q.c/q.pc-1:-9;if(k==='up')return a&&a.up!=null?a.up:-9;if(k==='pl'){const o=plOf(s);return o?o.plp:-9}return a?a.score:-1};
   const spk=a=>{if(!a)return'<span></span>';const c=a.c.slice(-30),mn=Math.min(...c),mx=Math.max(...c),r=mx-mn||1,pts=c.map((v,i)=>`${(i/(c.length-1)*58+1).toFixed(1)},${(26-(v-mn)/r*24).toFixed(1)}`).join(' ');return`<svg class="spk" viewBox="0 0 60 28" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/><circle cx="59" cy="${(26-(c[c.length-1]-mn)/r*24).toFixed(1)}" r="2.6" fill="var(--${c[c.length-1]>=c[0]?'up':'dn'})"/></svg>`};
   const L=[...store.list].sort(k==='name'?(a,b)=>a<b?-1:1:(a,b)=>val(b)-val(a));
   $('#list').innerHTML=L.map(s=>{const d=D[s]||{},q=d.quote,ch=q&&q.pc?q.c/q.pc-1:null,sc=d.an?d.an.score:null,kk=sc==null?'':sc>=70?'g':sc>=50?'o':'',o=plOf(s),dE=d.an?d.an.dE:null,al=store.alerts[s];
     const sub=d.loading&&!d.an?'chargement…':d.err&&!d.an?'erreur':o?`<span class="${cls(o.pl)}">${pct(o.plp)}</span> sur ma position`:esc((d.prof&&d.prof.name)||(d.ov&&d.ov.name)||'');
-    return`<button type="button" class="row${flash&&flash.includes(s)?' flash':''}" data-s="${esc(s)}" aria-current="${s===sel}"><span><b>${esc(s)}${dE!=null&&dE>=0&&dE<=7?`<span class="tag e">résultats ${dE===0?'auj.':'J-'+dE}</span>`:''}${al&&(al.above||al.below)?'<span class="tag a">alerte</span>':''}</b><small>${sub}</small></span>${spk(d.an)}<span class="px">${q?usd(q.c):'—'}<small class="${cls(ch)}">${pct(ch,2)}</small></span><span class="pill ${kk}" title="Score d'opportunité">${sc??'…'}</span></button>`}).join('')}
+    return`<button type="button" class="row${flash&&flash.includes(s)?' flash':''}" data-s="${esc(s)}" aria-current="${s===sel}"><span><b>${esc(s)}${dE!=null&&dE>=0&&dE<=7?`<span class="tag e">résultats ${dE===0?'auj.':'J-'+dE}</span>`:''}${(()=>{const r=reinf(s);return r&&r.v==='g'?'<span class="tag g">renforcer</span>':''})()}${al&&(al.above||al.below)?'<span class="tag a">alerte</span>':''}</b><small>${sub}</small></span>${spk(d.an)}<span class="px">${q?usd(q.c):'—'}<small class="${cls(ch)}">${pct(ch,2)}</small></span><span class="pill ${kk}" title="Score d'opportunité">${sc??'…'}</span></button>`}).join('')}
 function draw(){drawTop();drawPf();drawList();drawDetail();status()}
 
 function drawDetail(live){const el=$('#det');if(!sel||!D[sel]){el.innerHTML='<p class="mut">Ajoute une action à tes favoris pour commencer.</p>';return}
@@ -437,6 +459,10 @@ function drawDetail(live){const el=$('#det');if(!sel||!D[sel]){el.innerHTML='<p 
   const rc=a.rec,cols=[['sb','Achat fort','#0a7d3e'],['b','Achat','#3ca66a'],['h','Conserver','#8a8f9e'],['s','Vente','#e0705f'],['ss','Vente forte','#c4251c']];
   const ps=store.pos[sel]||{},al=store.alerts[sel]||{},o=plOf(sel),per=store.set.per,tg=d.tg;
   h+=`<div class="ic${icFull?' full':''}" id="ic"><div class="ich"><b id="icP"></b><span id="icC"></span><small id="icT"></small></div><svg id="cI" height="${icFull?Math.max(240,innerHeight-190):300}" role="img" aria-label="Graphique du cours, glisse le doigt pour lire les valeurs"></svg><div class="rng" role="group" aria-label="Période">${RNG.map(r=>`<button type="button" data-rng="${r}" aria-pressed="${r===icR}">${RL[r]}</button>`).join('')}<button type="button" class="x" id="bFull" aria-label="${icFull?'Réduire':'Agrandir'} le graphique">${icFull?'✕':'⤢'}</button></div></div>
+  ${(()=>{const r=reinf(sel);if(!r)return'';const add=Math.max(1,Math.round(ps.q/2));return`<div class="rfx ${r.v}"><h3 class="s">Renforcer ma position ?</h3><p class="rv">${r.t}</p>
+    ${r.why.length?`<ul class="sigs">${r.why.map(x=>`<li class="p">${esc(x)}</li>`).join('')}</ul>`:''}${r.warn.length?`<ul class="sigs" style="margin-top:6px">${r.warn.map(x=>`<li class="n">${esc(x)}</li>`).join('')}</ul>`:''}
+    <div class="calc"><label>Actions à ajouter<input id="rN" type="text" inputmode="decimal" value="${dec(add)}" autocomplete="off"></label><label>Prix d'achat ($)<input id="rP" type="text" inputmode="decimal" value="${dec(+a.p.toFixed(2))}" autocomplete="off"></label><div id="rRes" class="res"></div></div>
+    <p class="mut" style="font-size:13px;margin:8px 0 0">Indication calculée par l'app, pas un conseil d'investissement. Ne renforce qu'avec un montant que tu acceptes de risquer.</p></div>`})()}
   <div class="verd ${k}"><div class="sc">${a.score}</div><div><h3>${vt}</h3><p>${vs}</p></div></div>
   <div class="parts">${P.map(([n,v,mx])=>`<div class="part"><span>${n}</span><b>${v}<small class="mut" style="font-size:14px"> / ${mx}</small></b><div class="bar"><i style="width:${v/mx*100}%"></i></div></div>`).join('')}</div>
   <div class="plan"><div><span>Zone d'achat indicative</span><b>${usd(a.entryLo)} – ${usd(a.entryHi)}</b></div><div><span>Stop indicatif (2 × ATR)</span><b class="dn">${usd(a.stop)}</b></div><div><span>Objectif analystes · gain/risque</span><b class="up">${usd(a.tgt)}</b> <span style="display:inline">${a.rr!=null?'· '+fmt(a.rr,1):''}</span></div></div>
@@ -464,7 +490,7 @@ function drawDetail(live){const el=$('#det');if(!sel||!D[sel]){el.innerHTML='<p 
   </form></div>
   <div><h3 class="s">Actualités (7 jours)</h3>${d.news&&d.news.length?`<ul class="news">${d.news.map(n=>`<li><a href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.h)}</a><small>${esc(n.src||'')} · ${new Date(n.t*1000).toLocaleDateString('fr-BE',{day:'numeric',month:'short'})}</small></li>`).join('')}</ul>`:'<p class="mut">Pas d\'actualité récente.</p>'}</div></div>
   ${store.list.includes(sel)?`<button type="button" class="rm" data-rm="${esc(sel)}">Retirer ${esc(sel)} de mes favoris</button>`:`<button type="button" class="pri" style="background:var(--acc);color:var(--on);border-color:var(--acc);justify-self:start" data-addfav="${esc(sel)}">Ajouter ${esc(sel)} à mes favoris</button>`}`;
-  el.innerHTML=h;charts()}
+  el.innerHTML=h;charts();calcRf()}
 
 /* ---------- recherche d'opportunités ---------- */
 const UNIV=['AAPL','MSFT','NVDA','AMZN','GOOGL','META','TSLA','AVGO','JPM','V','MA','LLY','UNH','XOM','JNJ','PG','COST','HD','NFLX','AMD','ORCL','CRM','ADBE','KO','PEP','WMT','BAC','CSCO','QCOM','DIS','MCD','NKE','PLTR','UBER','ABBV','MRK','CVX','TMO','INTU','NOW'];
@@ -477,6 +503,7 @@ function drawTop(){const el=$('#top3');if(!el)return;const all=[...new Set([...s
   const prog=scanSt.run?`Analyse de ${scanSt.tot} grandes actions US en cours : ${scanSt.done}/${scanSt.tot} (quotas gratuits, environ 8 par minute)…`:store.scanAt?`${all.length} actions analysées · dernière recherche à ${hm(store.scanAt)}`:`Classement sur tes ${store.list.length} favoris.`;
   el.innerHTML=`<h3>Top opportunités</h3>${best.length?best.map((x,i)=>`<button type="button" class="tp" data-top="${esc(x.s)}"><span class="rk">${i+1}</span><span><b>${esc(x.s)}${fav(x.s)?'':'<span class="tag a">nouveau</span>'}</b><small>${esc((x.d.prof&&x.d.prof.name)||'')}${x.a.up!=null?' · potentiel '+pct(x.a.up):''}</small></span><span class="pill ${x.a.score>=70?'g':'o'}">${x.a.score}</span></button>`).join(''):'<p class="mut">Aucune action avec un score d\'au moins 60 pour l\'instant.</p>'}
   <p class="mut">${esc(prog)}</p>${scanSt.run?'':`<button type="button" id="bScan">${store.scanAt?'Relancer la recherche':'Chercher parmi 40 grandes actions US'}</button>`}<p class="mut">Classement automatique selon le score, pas un conseil d'investissement.</p>`}
+$('#pf').addEventListener('click',e=>{const b=e.target.closest('[data-top]');if(!b)return;sel=b.dataset.top;drawList();drawDetail();$('#det').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 $('#top3').addEventListener('click',e=>{if(e.target.closest('#bScan')){scan();return}const b=e.target.closest('[data-top]');if(!b)return;sel=b.dataset.top;drawList();drawDetail();if(innerWidth<=860)$('#det').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 
 /* ---------- graphique de cours (style courtier) ---------- */
@@ -539,6 +566,12 @@ function drawIC(){const S=$('#cI');if(!S)return;const s=sel,d=D[s];ensure(s);con
 addEventListener('resize',()=>{if(icFull)drawDetail()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&icFull){icFull=false;document.body.style.overflow='';drawDetail()}});
 
+const pnum=t=>{t=String(t||'').replace(/[\s\u00a0\u202f$€]/g,'').replace(',','.');const v=Number(t);return t&&isFinite(v)&&v>0?v:null};
+function calcRf(){const el=$('#rRes');if(!el)return;const ps=store.pos[sel],a=D[sel]&&D[sel].an;if(!ps||!a)return;const n=pnum($('#rN').value),px=pnum($('#rP').value);
+  if(!n||!px){el.innerHTML='<span class="mut">Indique un nombre d\'actions et un prix.</span>';return}
+  const q=ps.q+n,pru=(ps.q*ps.p+n*px)/q,cur=a.p,pl=(cur-pru)*q,risk=a.stop?(pru-a.stop)*q:null;
+  el.innerHTML=`<div><span>Montant à investir</span><b>${usd(n*px)}</b></div><div><span>Nouveau prix moyen</span><b>${usd(pru)}</b><small class="mut">avant ${usd(ps.p)}</small></div><div><span>Position totale</span><b>${dec(+q.toFixed(4))} actions</b></div><div><span>Résultat au cours actuel</span><b class="${cls(pl)}">${sgn(pl)}</b><small><span class="${cls(pl)}">${pct(cur/pru-1)}</span> <span class="mut">· avant ${pct(cur/ps.p-1)}</span></small></div>${risk!=null?`<div style="grid-column:1/-1"><span>Si le stop indicatif (${usd(a.stop)}) est touché</span><b class="dn">${sgn(-Math.max(risk,0))}</b><small class="mut">perte sur toute la position par rapport au prix moyen</small></div>`:''}`}
+$('#det').addEventListener('input',e=>{if(e.target.id==='rN'||e.target.id==='rP')calcRf()});
 function path(vals,x,y){let s='',pen=false;vals.forEach((v,k)=>{if(v==null||!isFinite(v)){pen=false;return}s+=(pen?'L':'M')+x(k).toFixed(1)+','+y(v).toFixed(1);pen=true});return s}
 function charts(){const d=D[sel];if(!d||!d.an)return;drawIC();const a=d.an,V=store.set.per,n=a.c.length,o=Math.max(0,n-V),sl=arr=>arr.slice(o),c=sl(a.c),m=c.length,F=a.fc.length,buy=store.pos[sel]&&store.pos[sel].p;
   const P=$('#cP');if(!P)return;const W=P.clientWidth||600,H=320,pr=62,pb=22,X=k=>k/(m-1+F)*(W-pr);
