@@ -156,7 +156,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:6px 0;border
 </main>
 
 <style>
-footer{max-width:1240px;margin:auto;padding:8px 16px calc(32px + env(safe-area-inset-bottom));color:var(--mut);font-size:13px}
+footer{max-width:1240px;margin:auto;padding:8px 16px calc(96px + env(safe-area-inset-bottom));color:var(--mut);font-size:13px}
 #dlg{position:fixed;inset:0;background:rgba(5,6,20,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:30}
 #dlg.open{display:flex}@media(min-width:700px){#dlg{align-items:center;padding:24px}}
 #dlg form{background:var(--bg);width:100%;max-width:560px;max-height:94dvh;overflow:auto;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overscroll-behavior:contain}
@@ -184,6 +184,20 @@ footer{max-width:1240px;margin:auto;padding:8px 16px calc(32px + env(safe-area-i
 .sw input:checked+.tg{background:var(--up)}.sw input:checked+.tg::after{transform:translateX(20px)}.sw input:focus-visible+.tg{outline:3px solid var(--acc);outline-offset:2px}
 .foot{position:sticky;bottom:0;background:var(--bg);padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);margin-top:auto}
 .foot .pri{width:100%;background:var(--acc);color:var(--on);border:0;font-weight:600;min-height:50px;border-radius:14px;font-size:17px}
+.fab{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:15;background:var(--acc);color:var(--on);border:0;border-radius:28px;min-height:54px;padding:0 20px 0 16px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.35)}.fab svg{width:22px;height:22px}
+#ai{position:fixed;inset:0;z-index:31;background:rgba(5,6,20,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center}#ai.open{display:flex}@media(min-width:700px){#ai{align-items:center;padding:24px}}
+.aiw{background:var(--bg);width:100%;max-width:660px;height:94dvh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden}@media(min-width:700px){.aiw{border-radius:22px;height:min(880px,92dvh)}}
+.aibar{display:flex;gap:8px;align-items:center;padding:4px 20px 12px;border-bottom:1px solid var(--line)}.aibar select{flex:1}.aibar button{min-height:40px;font-size:14px;padding:0 12px;background:var(--card);border:0}
+.aim{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.msg{max-width:90%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}.msg.u{align-self:flex-end;background:var(--acc);color:var(--on);border-bottom-right-radius:6px}
+.msg.a{align-self:flex-start;background:var(--card);border-bottom-left-radius:6px}.msg.e{align-self:flex-start;background:color-mix(in srgb,var(--dn) 14%,var(--card));color:var(--dn)}
+.msg p{margin:0 0 6px}.msg p:last-of-type{margin-bottom:0}.msg ul{margin:4px 0 6px;padding-left:20px}.msg li{margin:2px 0}.msg h4{margin:10px 0 4px;font-size:15px}.msg small{display:block;color:var(--mut);font-size:12px;margin-top:6px}.msg .tag{margin:0 6px 0 0}
+.dots i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mut);margin-right:4px;animation:bl 1s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}@keyframes bl{50%{opacity:.25}}
+.ais{display:flex;gap:6px;overflow-x:auto;padding:8px 16px 0;flex:none}.ais button{flex:none;min-height:36px;border-radius:18px;font-size:14px;padding:0 12px;background:var(--card);border:0}
+.aif{display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));align-items:flex-end;flex:none}.aif textarea{flex:1;font:16px/1.4 Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:22px;padding:10px 16px;background:var(--bg);color:var(--ink);resize:none;max-height:140px}
+.aif button{width:44px;min-height:44px;padding:0;border-radius:50%;background:var(--acc);color:var(--on);border:0;display:grid;place-items:center;flex:none}.aif button:disabled{opacity:.5}
+.welcome{color:var(--mut);font-size:15px;text-align:center;margin:auto;max-width:440px;display:grid;gap:8px;justify-items:center}.welcome svg{width:36px;height:36px;color:var(--acc)}
+.askai{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px}.askai b{width:100%;display:flex;gap:6px;align-items:center;font-size:15px}.askai b svg{width:18px;height:18px;color:var(--acc)}.askai button{min-height:36px;border-radius:18px;font-size:14px;padding:0 12px;background:var(--bg);border:0}
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;gap:8px;z-index:10;width:min(92vw,460px)}
 #toast div{background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 </style>
@@ -202,6 +216,9 @@ Sources : cours en temps réel, consensus des analystes, actualités et dates de
     <div class="key"><div class="kh"><b>Financial Modeling Prep</b><span class="badge">conseillé</span><i class="dot" id="dFmp"></i></div><small>Objectifs de cours des analystes, environ 250 requêtes par jour</small><input id="kFmp" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Colle ta clé FMP"><a href="https://site.financialmodelingprep.com/developer/docs" target="_blank" rel="noopener">Obtenir une clé gratuite →</a></div>
     <div class="key"><div class="kh"><b>Alpha Vantage</b><span class="badge">secours</span><i class="dot" id="dAv"></i></div><small>Objectifs de cours si FMP manque, 25 requêtes par jour</small><input id="kAv" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Colle ta clé Alpha Vantage"><a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener">Obtenir une clé gratuite →</a></div>
     <div id="diag" class="hint"></div>
+    <p class="hint" style="margin-top:6px"><b style="color:var(--ink)">Assistant IA (gratuit)</b> · Gemini répond en premier, Groq prend le relais si besoin.</p>
+    <div class="key"><div class="kh"><b>Google Gemini</b><span class="badge req">assistant</span><i class="dot" id="dGem"></i></div><small>Répond à tes questions sur tes actions et ton portefeuille</small><input id="kGem" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Colle ta clé Gemini"><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Obtenir une clé gratuite →</a></div>
+    <div class="key"><div class="kh"><b>Groq</b><span class="badge">secours</span><i class="dot" id="dGroq"></i></div><small>Prend le relais si le quota gratuit de Gemini est atteint</small><input id="kGroq" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Colle ta clé Groq"><a href="https://console.groq.com/keys" target="_blank" rel="noopener">Obtenir une clé gratuite →</a></div>
   </div>
   <div class="pane" id="t2" role="tabpanel" hidden>
     <div class="grp"><label for="sEvery"><b>Actualisation automatique</b></label>
@@ -224,6 +241,14 @@ Sources : cours en temps réel, consensus des analystes, actualités et dates de
   <div class="foot"><button type="submit" class="pri">Enregistrer</button></div>
 </form>
 </div>
+<button type="button" id="bAI" class="fab" aria-label="Ouvrir l'assistant IA"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".7"/></svg><span>Assistant</span></button>
+<div id="ai" role="dialog" aria-modal="true" aria-labelledby="aiT"><div class="aiw">
+  <div class="sh"><h3 id="aiT">Assistant IA</h3><button type="button" id="aiX" class="ix" aria-label="Fermer l'assistant">✕</button></div>
+  <div class="aibar"><label for="aiC" class="mut">Sujet</label><select id="aiC"></select><button type="button" id="aiClr">Effacer</button></div>
+  <div id="aiM" class="aim" aria-live="polite"></div>
+  <div id="aiS" class="ais"></div>
+  <form id="aiF" class="aif"><textarea id="aiIn" rows="1" placeholder="Pose ta question…" aria-label="Ta question"></textarea><button type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 20.5l18-8.5L3 3.5l2.5 8.5zm2.5-8.5h9"/><path d="M5.5 12h9" stroke="currentColor" stroke-width="2"/></svg></button></form>
+</div></div>
 <div id="toast" aria-live="assertive"></div>
 
 <script id="cfg" type="application/json">{}</script>
@@ -233,11 +258,11 @@ const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='radar-bourse-v1';
-let store={keys:{fh:'',td:'',av:'',fmp:''},list:['AAPL','MSFT','NVDA','AMZN','GOOGL','META','TSLA'],cache:{},set:{every:5,sort:'score',per:126,alertScore:true},pos:{},alerts:{}};
+let store={keys:{fh:'',td:'',av:'',fmp:'',gem:'',groq:''},list:['AAPL','MSFT','NVDA','AMZN','GOOGL','META','TSLA'],cache:{},set:{every:5,sort:'score',per:126,alertScore:true},pos:{},alerts:{}};
 let CFG={};try{CFG=JSON.parse($('#cfg').textContent)||{}}catch(e){}
 if(CFG.list&&CFG.list.length)store.list=CFG.list;if(CFG.pos)store.pos=CFG.pos;if(CFG.set)Object.assign(store.set,CFG.set);
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){const def=store;store=Object.assign({},def,s);store.keys=Object.assign({},def.keys,s.keys);store.set=Object.assign({},def.set,s.set);store.pos=s.pos||def.pos;store.alerts=s.alerts||{};store.cache=s.cache||{}}}catch(e){}
-if(CFG.keys)for(const k of['fh','td','av','fmp'])if(!store.keys[k]&&CFG.keys[k])store.keys[k]=CFG.keys[k];
+if(CFG.keys)for(const k of['fh','td','av','fmp','gem','groq'])if(!store.keys[k]&&CFG.keys[k])store.keys[k]=CFG.keys[k];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
 const D={};let sel=store.list[0]||null,note='',lastRef=0;const dirty=new Set();
 const demo=()=>!(store.keys.fh&&store.keys.td);
@@ -464,6 +489,7 @@ function drawDetail(live){const el=$('#det');if(!sel||!D[sel]){el.innerHTML='<p 
     <div class="calc"><label>Actions à ajouter<input id="rN" type="text" inputmode="decimal" value="${dec(add)}" autocomplete="off"></label><label>Prix d'achat ($)<input id="rP" type="text" inputmode="decimal" value="${dec(+a.p.toFixed(2))}" autocomplete="off"></label><div id="rRes" class="res"></div></div>
     <p class="mut" style="font-size:13px;margin:8px 0 0">Indication calculée par l'app, pas un conseil d'investissement. Ne renforce qu'avec un montant que tu acceptes de risquer.</p></div>`})()}
   <div class="verd ${k}"><div class="sc">${a.score}</div><div><h3>${vt}</h3><p>${vs}</p></div></div>
+  <div class="askai"><b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".7"/></svg>Demander à l'IA</b>${aiQs(sel).map(q=>`<button type="button" data-ask="${esc(q)}">${esc(q)}</button>`).join('')}</div>
   <div class="parts">${P.map(([n,v,mx])=>`<div class="part"><span>${n}</span><b>${v}<small class="mut" style="font-size:14px"> / ${mx}</small></b><div class="bar"><i style="width:${v/mx*100}%"></i></div></div>`).join('')}</div>
   <div class="plan"><div><span>Zone d'achat indicative</span><b>${usd(a.entryLo)} – ${usd(a.entryHi)}</b></div><div><span>Stop indicatif (2 × ATR)</span><b class="dn">${usd(a.stop)}</b></div><div><span>Objectif analystes · gain/risque</span><b class="up">${usd(a.tgt)}</b> <span style="display:inline">${a.rr!=null?'· '+fmt(a.rr,1):''}</span></div></div>
   <div><div class="per" role="group" aria-label="Période du graphique">${[[63,'3 mois'],[126,'6 mois'],[252,'1 an']].map(([v,l])=>`<button type="button" data-per="${v}" aria-pressed="${per===v}">${l}</button>`).join('')}</div>
@@ -572,6 +598,88 @@ function calcRf(){const el=$('#rRes');if(!el)return;const ps=store.pos[sel],a=D[
   const q=ps.q+n,pru=(ps.q*ps.p+n*px)/q,cur=a.p,pl=(cur-pru)*q,risk=a.stop?(pru-a.stop)*q:null;
   el.innerHTML=`<div><span>Montant à investir</span><b>${usd(n*px)}</b></div><div><span>Nouveau prix moyen</span><b>${usd(pru)}</b><small class="mut">avant ${usd(ps.p)}</small></div><div><span>Position totale</span><b>${dec(+q.toFixed(4))} actions</b></div><div><span>Résultat au cours actuel</span><b class="${cls(pl)}">${sgn(pl)}</b><small><span class="${cls(pl)}">${pct(cur/pru-1)}</span> <span class="mut">· avant ${pct(cur/ps.p-1)}</span></small></div>${risk!=null?`<div style="grid-column:1/-1"><span>Si le stop indicatif (${usd(a.stop)}) est touché</span><b class="dn">${sgn(-Math.max(risk,0))}</b><small class="mut">perte sur toute la position par rapport au prix moyen</small></div>`:''}`}
 $('#det').addEventListener('input',e=>{if(e.target.id==='rN'||e.target.id==='rP')calcRf()});
+/* ---------- assistant IA ---------- */
+let aiCtx='all',aiBusy=false;store.chat=store.chat||[];
+const aiQs=c=>c==='all'?['Résume mon portefeuille','Quelle position renforcer en priorité ?','Quelles sont les meilleures opportunités ?','Quels sont les risques de mon portefeuille ?']:
+  [store.pos[c]?`Dois-je renforcer ${c} ?`:`Est-ce un bon point d'entrée pour ${c} ?`,`Résume ${c} en 5 points`,`Quels sont les risques sur ${c} ?`,`Explique le score de ${c}`];
+function ctxStock(x){const d=D[x];if(!d)return`${x} : pas de données.`;const a=d.an,q=d.quote,ps=store.pos[x],o=plOf(x),rf=reinf(x),L=[],last=v=>v&&v[v.length-1];
+  L.push(`### ${x} — ${(d.prof&&d.prof.name)||''}${d.prof&&d.prof.sector?' ('+d.prof.sector+')':''}`);
+  if(q)L.push(`Cours ${usd(q.c)}, variation du jour ${pct(q.pc?q.c/q.pc-1:null,2)}`);
+  if(a){L.push(`Score d'opportunité de l'app ${a.score}/100 (${verdict(a.score)[1]}) : tendance ${a.T}/30, élan ${a.M}/25, analystes ${a.A}/30, projection ${a.F}/15`);
+    L.push(`RSI14 ${fmt(last(a.r),1)} ; histogramme MACD ${fmt(last(a.hist),3)} ; moyenne 50 j ${usd(last(a.s50))} ; moyenne 200 j ${usd(last(a.s200))}`);
+    L.push(`Support 60 j ${usd(a.sup)}, résistance 60 j ${usd(a.res)}, plus bas/haut 52 semaines ${usd(a.lo52)} / ${usd(a.hi52)}, ATR14 ${usd(a.A14)}, volatilité annualisée ${fmt(a.vol*Math.sqrt(252)*100,0)} %`);
+    L.push(`Projection statistique à 1 mois ${usd(a.fc[20].mid)} (zone à 90 % : ${usd(a.fc[20].lo)} à ${usd(a.fc[20].hi)}, régularité R² ${fmt(a.r2,2)})`);
+    L.push(`Objectif moyen des analystes ${usd(a.tgt)} (potentiel ${pct(a.up)})${d.tg&&d.tg.lo?`, fourchette ${usd(d.tg.lo)} à ${usd(d.tg.hi)}`:''} ; consensus : ${a.tot?`${a.rec.sb} achat fort, ${a.rec.b} achat, ${a.rec.h} conserver, ${a.rec.s} vente, ${a.rec.ss} vente forte`:'indisponible'}`);
+    L.push(`Plan indicatif de l'app : zone d'achat ${usd(a.entryLo)} à ${usd(a.entryHi)}, stop ${usd(a.stop)}, rapport gain/risque ${fmt(a.rr,1)}`);
+    L.push('Signaux : '+a.S.map(([t,z])=>(t>0?'[+] ':t<0?'[-] ':'[=] ')+z).join(' ; '))}
+  if(a&&a.ed)L.push(`Prochains résultats trimestriels : ${frDate(a.ed)}`);
+  if(d.met)L.push(`PER ${fmt(d.met.pe,1)}, rendement du dividende ${d.met.div?fmt(d.met.div,2)+' %':'—'}, bêta ${fmt(d.met.beta,2)}`);
+  if(ps&&o)L.push(`POSITION DE L'UTILISATEUR : ${dec(ps.q)} actions, prix moyen ${usd(ps.p)}, valeur ${usd(o.v)}, résultat ${sgn(o.pl)} (${pct(o.plp)})${rf?`. Verdict renforcement de l'app : ${rf.t}`:''}`);else L.push("L'utilisateur n'a pas de position sur cette action.");
+  if(d.news&&d.news.length)L.push('Actualités récentes : '+d.news.slice(0,5).map(n=>`« ${n.h} » (${n.src||''}, ${new Date(n.t*1000).toLocaleDateString('fr-BE')})`).join(' ; '));
+  return L.join('\n')}
+function ctxAll(){const rows=store.list.map(x=>{const d=D[x]||{},a=d.an,q=d.quote,o=plOf(x),rf=reinf(x);
+    return`- ${x} (${(d.prof&&d.prof.name)||''}) : cours ${q?usd(q.c):'—'}, jour ${pct(q&&q.pc?q.c/q.pc-1:null,2)}, score ${a?a.score:'—'}/100, potentiel analystes ${pct(a&&a.up)}, RSI ${a?fmt(a.r[a.r.length-1],0):'—'}${o?`, POSITION ${dec(store.pos[x].q)} actions à ${usd(store.pos[x].p)} → ${pct(o.plp)} (${sgn(o.pl)})`:''}${rf?`, renforcement : ${rf.t}`:''}${a&&a.dE!=null&&a.dE>=0&&a.dE<=10?`, résultats le ${frDate(a.ed)}`:''}`});
+  const P=store.list.map(plOf).filter(Boolean),v=P.reduce((x,o)=>x+o.v,0),c=P.reduce((x,o)=>x+o.cost,0);
+  const top=[...new Set([...store.list,...UNIV])].filter(x=>D[x]&&D[x].an).sort((x,y)=>D[y].an.score-D[x].an.score).slice(0,6).map(x=>`${x} ${D[x].an.score}/100${store.list.includes(x)?'':' (hors favoris)'}`);
+  return`FAVORIS DE L'UTILISATEUR :\n${rows.join('\n')}\n\nPORTEFEUILLE : ${P.length?`${P.length} positions, valeur ${usd(v)}, coût ${usd(c)}, résultat ${sgn(v-c)} (${pct(c?v/c-1:null)})`:'aucune position saisie'}\n\nMEILLEURS SCORES ACTUELS (favoris + 40 grandes actions US) : ${top.join(', ')||'—'}`}
+const sysPrompt=c=>`Tu es l'assistant d'analyse boursière intégré à l'application « Radar boursier ». Réponds en français, de façon claire, structurée et concise (titres courts, puces, chiffres clés), pour un investisseur particulier.
+Règles :
+- Appuie-toi d'abord sur les DONNÉES ci-dessous (calculées par l'app à partir de Finnhub, Twelve Data et Financial Modeling Prep) et cite les chiffres que tu utilises.
+- Si tu ajoutes des connaissances générales hors de ces données, signale-le et précise qu'elles peuvent être dépassées. N'invente aucun chiffre ; si une donnée manque, dis-le.
+- Ne donne pas d'ordre catégorique d'acheter ou de vendre : présente les arguments pour et contre, les niveaux à surveiller (support, stop, objectif, résultats) et les risques, puis laisse la décision à l'utilisateur.
+- Quand tu parles d'acheter, vendre ou renforcer, termine par une phrase courte rappelant que ce n'est pas un conseil en investissement.
+Date : ${new Date().toLocaleString('fr-BE')} (heure belge). ${$('#mk').textContent}.
+
+DONNÉES :
+${c==='all'?ctxAll():ctxStock(c)+'\n\nCONTEXTE GÉNÉRAL :\n'+ctxAll()}`;
+async function askGemini(sys,hist){let last='';for(const m of['gemini-flash-latest','gemini-2.5-flash','gemini-2.0-flash']){let r;
+  try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${E(store.keys.gem)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(h=>({role:h.r==='user'?'user':'model',parts:[{text:h.txt}]})),generationConfig:{temperature:.4,maxOutputTokens:2000}})})}catch(e){net(false);throw new Error('hors connexion')}
+  const j=await r.json().catch(()=>({}));if(r.status===404){last='modèle indisponible';continue}
+  if(!r.ok)throw new Error(r.status===429?'quota gratuit atteint':r.status===400||r.status===401||r.status===403?'clé refusée':'erreur HTTP '+r.status);
+  const t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||'').join('').trim();if(!t)throw new Error('réponse vide');return{t,prov:'Gemini'}}
+  throw new Error(last||'indisponible')}
+async function askGroq(sys,hist){for(const m of['llama-3.3-70b-versatile','llama-3.1-8b-instant']){let r;
+  try{r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+store.keys.groq},body:JSON.stringify({model:m,temperature:.4,max_tokens:2000,messages:[{role:'system',content:sys},...hist.map(h=>({role:h.r==='user'?'user':'assistant',content:h.txt}))]})})}catch(e){net(false);throw new Error('hors connexion')}
+  const j=await r.json().catch(()=>({}));if(r.status===404||(r.status===400&&/model/i.test((j.error&&j.error.message)||'')))continue;
+  if(!r.ok)throw new Error(r.status===429?'quota gratuit atteint':r.status===401||r.status===403?'clé refusée':'erreur HTTP '+r.status);
+  const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||'').trim();if(!t)throw new Error('réponse vide');return{t,prov:'Groq'}}
+  throw new Error('modèle indisponible')}
+async function askAI(sys,hist){const errs=[];
+  if(store.keys.gem){try{const r=await askGemini(sys,hist);store.gemSt='OK';return r}catch(e){store.gemSt=e.message;errs.push('Gemini : '+e.message);if(/hors connexion/.test(e.message))throw new Error('Hors connexion : l\'assistant a besoin d\'Internet.')}}
+  if(store.keys.groq){try{const r=await askGroq(sys,hist);store.groqSt='OK';return r}catch(e){store.groqSt=e.message;errs.push('Groq : '+e.message)}}
+  throw new Error(errs.length?errs.join(' · '):'Ajoute une clé gratuite Gemini ou Groq dans Réglages > Sources.')}
+function md(t){let h='',ul=false;for(let l of esc(t).split('\n')){l=l.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/__(.+?)__/g,'<b>$1</b>');
+  const li=l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/),hd=l.match(/^\s*#{1,4}\s+(.*)/);
+  if(li){if(!ul){h+='<ul>';ul=true}h+=`<li>${li[1]}</li>`;continue}if(ul){h+='</ul>';ul=false}
+  if(hd)h+=`<h4>${hd[1]}</h4>`;else if(l.trim())h+=`<p>${l}</p>`}if(ul)h+='</ul>';return h}
+function drawAI(){const C=$('#aiC'),opts=['all',...store.list];if(aiCtx!=='all'&&!opts.includes(aiCtx))opts.push(aiCtx);
+  C.innerHTML=opts.map(x=>`<option value="${esc(x)}">${x==='all'?'Tout mon portefeuille':esc(x)+((D[x]&&D[x].prof&&D[x].prof.name)?' · '+esc(D[x].prof.name):'')}</option>`).join('');C.value=aiCtx;
+  const M=$('#aiM'),noKey=!store.keys.gem&&!store.keys.groq;
+  M.innerHTML=(store.chat.length?store.chat.map(m=>m.r==='user'?`<div class="msg u">${esc(m.txt)}</div>`:m.r==='err'?`<div class="msg e">${esc(m.txt)}</div>`:`<div class="msg a">${md(m.txt)}<small>${esc(m.prov||'')} · ${hm(m.t)}${m.ctx&&m.ctx!=='all'?' · '+esc(m.ctx):''}</small></div>`).join(''):
+    `<div class="welcome">${'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".7"/></svg>'}<b style="color:var(--ink)">Pose une question sur tes actions</b><span>L'assistant reçoit les données de l'app : cours, indicateurs, score, objectifs des analystes, actualités et tes positions.</span>${noKey?'<span style="color:var(--warn)">Ajoute d\'abord une clé gratuite Gemini dans Réglages > Sources.</span>':''}<small>Réponses générées par une IA : elles peuvent contenir des erreurs et ne sont pas des conseils en investissement.</small></div>`)
+    +(aiBusy?'<div class="msg a dots" aria-label="Réponse en cours"><i></i><i></i><i></i></div>':'');
+  M.scrollTop=M.scrollHeight;
+  $('#aiS').innerHTML=aiQs(aiCtx).map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+  $('#aiF button').disabled=aiBusy}
+function openAI(c,q){aiCtx=c||'all';$('#ai').classList.add('open');document.body.style.overflow='hidden';drawAI();if(q)sendAI(q)}
+function closeAI(){$('#ai').classList.remove('open');document.body.style.overflow=icFull?'hidden':''}
+async function sendAI(txt){txt=String(txt||'').trim();if(!txt||aiBusy)return;
+  store.chat.push({r:'user',txt,ctx:aiCtx,t:Date.now()});$('#aiIn').value='';$('#aiIn').style.height='';
+  if(!store.keys.gem&&!store.keys.groq){store.chat.push({r:'err',txt:'Ajoute une clé gratuite Gemini (ou Groq) dans Réglages > Sources pour utiliser l\'assistant.',t:Date.now()});save();drawAI();return}
+  aiBusy=true;drawAI();const hist=store.chat.filter(m=>m.r!=='err').slice(-10);while(hist.length&&hist[0].r!=='user')hist.shift();
+  try{const r=await askAI(sysPrompt(aiCtx),hist);store.chat.push({r:'ai',txt:r.t,prov:r.prov,ctx:aiCtx,t:Date.now()})}catch(e){store.chat.push({r:'err',txt:e.message,t:Date.now()})}
+  store.chat=store.chat.slice(-40);aiBusy=false;save();drawAI()}
+$('#bAI').addEventListener('click',()=>openAI(sel&&D[sel]&&D[sel].an&&document.querySelector('#det .askai')&&innerWidth>860?sel:'all'));
+$('#aiX').addEventListener('click',closeAI);$('#ai').addEventListener('click',e=>{if(e.target.id==='ai')closeAI()});
+$('#ai').addEventListener('keydown',e=>{if(e.key==='Escape')closeAI()});
+$('#aiC').addEventListener('change',e=>{aiCtx=e.target.value;drawAI()});
+$('#aiClr').addEventListener('click',()=>{store.chat=[];save();drawAI()});
+$('#aiS').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)sendAI(b.dataset.q)});
+$('#aiF').addEventListener('submit',e=>{e.preventDefault();sendAI($('#aiIn').value)});
+$('#aiIn').addEventListener('input',e=>{const t=e.target;t.style.height='';t.style.height=Math.min(t.scrollHeight,140)+'px'});
+$('#aiIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();sendAI(e.target.value)}});
+$('#det').addEventListener('click',e=>{const b=e.target.closest('[data-ask]');if(b)openAI(sel,b.dataset.ask)});
+
 function path(vals,x,y){let s='',pen=false;vals.forEach((v,k)=>{if(v==null||!isFinite(v)){pen=false;return}s+=(pen?'L':'M')+x(k).toFixed(1)+','+y(v).toFixed(1);pen=true});return s}
 function charts(){const d=D[sel];if(!d||!d.an)return;drawIC();const a=d.an,V=store.set.per,n=a.c.length,o=Math.max(0,n-V),sl=arr=>arr.slice(o),c=sl(a.c),m=c.length,F=a.fc.length,buy=store.pos[sel]&&store.pos[sel].p;
   const P=$('#cP');if(!P)return;const W=P.clientWidth||600,H=320,pr=62,pb=22,X=k=>k/(m-1+F)*(W-pr);
@@ -620,7 +728,7 @@ $('#fAdd').addEventListener('submit',async e=>{e.preventDefault();const raw=$('#
   $('#iAdd').value='';if(!store.list.includes(s)){store.list.push(s);save();sub(s);load(s)}sel=s;draw()});
 $('#bRef').addEventListener('click',()=>{note='';if(demo())loadAll(true);else loadAll(true)});
 const dlg=$('#dlg');
-$('#bKeys').addEventListener('click',()=>{$('#kFh').value=store.keys.fh;$('#kTd').value=store.keys.td;$('#kAv').value=store.keys.av;$('#kFmp').value=store.keys.fmp||'';$('#sEvery').value=String(store.set.every);$('#cScore').checked=!!store.set.alertScore;$('#diag').innerHTML=diag();dots();tab('t1');document.body.style.overflow='hidden';dlg.classList.add('open');$('#dlg form').scrollTop=0});
+$('#bKeys').addEventListener('click',()=>{$('#kFh').value=store.keys.fh;$('#kTd').value=store.keys.td;$('#kAv').value=store.keys.av;$('#kFmp').value=store.keys.fmp||'';$('#kGem').value=store.keys.gem||'';$('#kGroq').value=store.keys.groq||'';$('#sEvery').value=String(store.set.every);$('#cScore').checked=!!store.set.alertScore;$('#diag').innerHTML=diag();dots();tab('t1');document.body.style.overflow='hidden';dlg.classList.add('open');$('#dlg form').scrollTop=0});
 const closeDlg=()=>{dlg.classList.remove('open');document.body.style.overflow=icFull?'hidden':''};
 $('#bCancel').addEventListener('click',closeDlg);dlg.addEventListener('click',e=>{if(e.target===dlg)closeDlg()});
 const tab=id=>{for(const x of document.querySelectorAll('.tabs [data-tab]')){const on=x.dataset.tab===id;x.setAttribute('aria-selected',on);$('#'+x.dataset.tab).hidden=!on}};
@@ -629,11 +737,13 @@ function dots(){const any=f=>Object.values(D).some(f),set=(id,k,c,t)=>{const el=
   set('#dFh','fh',offline?'wa':any(d=>d.quote&&d.prof)?'ok':'wa',offline?'hors connexion':any(d=>d.quote&&d.prof)?'connectée':'à vérifier');
   set('#dTd','td',offline?'wa':any(d=>d.candles)?'ok':'wa',offline?'hors connexion':any(d=>d.candles)?'connectée':'à vérifier');
   set('#dFmp','fmp',store.fmpPaid?'ko':store.fmpFull===today()?'wa':/^OK/.test(store.fmpSt||'')?'ok':'',store.fmpPaid?'offre payante requise':store.fmpFull===today()?'quota du jour atteint':/^OK/.test(store.fmpSt||'')?'connectée':'pas encore utilisée');
+  set('#dGem','gem',store.gemSt&&!/^OK/.test(store.gemSt)?'wa':/^OK/.test(store.gemSt||'')?'ok':'',store.gemSt&&!/^OK/.test(store.gemSt)?store.gemSt:/^OK/.test(store.gemSt||'')?'connectée':'pas encore utilisée');
+  set('#dGroq','groq',store.groqSt&&!/^OK/.test(store.groqSt)?'wa':/^OK/.test(store.groqSt||'')?'ok':'',store.groqSt&&!/^OK/.test(store.groqSt)?store.groqSt:/^OK/.test(store.groqSt||'')?'connectée':'en réserve');
   set('#dAv','av',store.avFull===today()?'wa':/^OK/.test(store.avSt||'')?'ok':'',store.avFull===today()?'quota du jour atteint':/^OK/.test(store.avSt||'')?'connectée':'en réserve')}
 dlg.addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg()});
 $('#bNotif').addEventListener('click',async()=>{const m=$('#notifMsg');if(!window.Notification){m.textContent='Ce navigateur ne permet pas les notifications ici. Sur iPhone : installe l\'app sur l\'écran d\'accueil puis réessaie depuis l\'app.';return}
   try{const r=await Notification.requestPermission();m.textContent=r==='granted'?'Notifications activées.':'Notifications refusées : les alertes resteront visibles dans l\'app.'}catch(e){m.textContent='Impossible d\'activer les notifications ici.'}});
-$('#fKeys').addEventListener('submit',e=>{e.preventDefault();const nk={fh:$('#kFh').value.trim(),td:$('#kTd').value.trim(),av:$('#kAv').value.trim(),fmp:$('#kFmp').value.trim()},changed=JSON.stringify(nk)!==JSON.stringify(store.keys);
+$('#fKeys').addEventListener('submit',e=>{e.preventDefault();const nk={fh:$('#kFh').value.trim(),td:$('#kTd').value.trim(),av:$('#kAv').value.trim(),fmp:$('#kFmp').value.trim(),gem:$('#kGem').value.trim(),groq:$('#kGroq').value.trim()},changed=['fh','td','av','fmp'].some(k=>nk[k]!==(store.keys[k]||''));
   store.keys=nk;store.set.every=+$('#sEvery').value;store.set.alertScore=$('#cScore').checked;if(changed){delete store.avFull;delete store.fmpFull;delete store.fmpPaid;delete store.fmpSt;delete store.avSt}save();closeDlg();schedule();
   if(changed){for(const s in D)delete D[s];connectWS();prime();loadAll(false)}draw()});
 const b64e=t=>btoa(unescape(encodeURIComponent(t))),b64d=t=>decodeURIComponent(escape(atob(t)));
@@ -642,11 +752,11 @@ $('#bExp').addEventListener('click',async()=>{const code='RADAR1:'+b64e(JSON.str
 $('#bImp').addEventListener('click',()=>{const m=$('#expMsg'),v=$('#tCode').value.replace(/\s+/g,'');let o;
   try{if(!v.startsWith('RADAR1:'))throw 0;o=JSON.parse(b64d(v.slice(7)));if(!o||!o.keys||!Array.isArray(o.list))throw 0}catch(e){m.textContent='Code invalide : vérifie que tu as copié le code en entier (il commence par RADAR1:).';return}
   const num=x=>isFinite(+x)&&+x>0?+x:null,pos={},alerts={};for(const k in o.pos||{}){const q=num(o.pos[k].q),p=num(o.pos[k].p);if(q&&p)pos[k]={q,p}}for(const k in o.alerts||{}){const a=num(o.alerts[k].above),b=num(o.alerts[k].below);if(a||b)alerts[k]={above:a,below:b}}
-  store.keys=Object.assign({fh:'',td:'',av:'',fmp:''},o.keys);store.list=o.list.filter(x=>typeof x==='string'&&/^[A-Z][A-Z0-9.\-]{0,9}$/.test(x));store.pos=pos;store.alerts=alerts;Object.assign(store.set,o.set||{});
+  store.keys=Object.assign({fh:'',td:'',av:'',fmp:'',gem:'',groq:''},o.keys);store.list=o.list.filter(x=>typeof x==='string'&&/^[A-Z][A-Z0-9.\-]{0,9}$/.test(x));store.pos=pos;store.alerts=alerts;Object.assign(store.set,o.set||{});
   delete store.avFull;delete store.fmpFull;delete store.fmpPaid;save();sel=store.list[0]||null;icR=RNG.includes(store.set.rng)?store.set.rng:'1D';$('#sSort').value=store.set.sort;
   closeDlg();for(const k in D)delete D[k];connectWS();prime();loadAll(false);schedule();draw();toast(`Réglages restaurés : ${store.list.length} favoris, ${Object.keys(pos).length} positions, ${Object.keys(alerts).length} alertes`)});
 $('#bEmbed').addEventListener('click',()=>{
-  const keys={fh:$('#kFh').value.trim()||store.keys.fh,td:$('#kTd').value.trim()||store.keys.td,av:$('#kAv').value.trim()||store.keys.av,fmp:$('#kFmp').value.trim()||store.keys.fmp};
+  const keys={fh:$('#kFh').value.trim()||store.keys.fh,td:$('#kTd').value.trim()||store.keys.td,av:$('#kAv').value.trim()||store.keys.av,fmp:$('#kFmp').value.trim()||store.keys.fmp,gem:$('#kGem').value.trim()||store.keys.gem,groq:$('#kGroq').value.trim()||store.keys.groq};
   if(!keys.fh||!keys.td){$('#embMsg').textContent='Colle d\'abord au moins les clés Finnhub et Twelve Data.';return}
   const json=JSON.stringify({keys,list:store.list,pos:store.pos,set:store.set}).replace(/</g,'\\u003c');
   const html=SRC.replace(/<script id="cfg" type="application\/json">[\s\S]*?<\/script>/,()=>`<script id="cfg" type="application/json">${json}<\/script>`);
