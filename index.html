@@ -603,7 +603,7 @@ $('#det').addEventListener('input',e=>{if(e.target.id==='rN'||e.target.id==='rP'
 let aiCtx='all',aiBusy=false;store.chat=store.chat||[];
 const aiQs=c=>c==='all'?['Résume mon portefeuille','Quelle position renforcer en priorité ?','Quelles sont les meilleures opportunités ?','Quels sont les risques de mon portefeuille ?']:
   [store.pos[c]?`Dois-je renforcer ${c} ?`:`Est-ce un bon point d'entrée pour ${c} ?`,`Résume ${c} en 5 points`,`Quels sont les risques sur ${c} ?`,`Explique le score de ${c}`];
-function ctxStock(x){const d=D[x];if(!d)return`${x} : pas de données.`;const a=d.an,q=d.quote,ps=store.pos[x],o=plOf(x),rf=reinf(x),L=[],last=v=>v&&v[v.length-1];
+function ctxStock(x,cm){const d=D[x];if(!d)return`${x} : pas de données.`;const a=d.an,q=d.quote,ps=store.pos[x],o=plOf(x),rf=reinf(x),L=[],last=v=>v&&v[v.length-1];
   L.push(`### ${x} — ${(d.prof&&d.prof.name)||''}${d.prof&&d.prof.sector?' ('+d.prof.sector+')':''}`);
   if(q)L.push(`Cours ${usd(q.c)}, variation du jour ${pct(q.pc?q.c/q.pc-1:null,2)}`);
   if(a){L.push(`Score d'opportunité de l'app ${a.score}/100 (${verdict(a.score)[1]}) : tendance ${a.T}/30, élan ${a.M}/25, analystes ${a.A}/30, projection ${a.F}/15`);
@@ -616,23 +616,21 @@ function ctxStock(x){const d=D[x];if(!d)return`${x} : pas de données.`;const a=
   if(a&&a.ed)L.push(`Prochains résultats trimestriels : ${frDate(a.ed)}`);
   if(d.met)L.push(`PER ${fmt(d.met.pe,1)}, rendement du dividende ${d.met.div?fmt(d.met.div,2)+' %':'—'}, bêta ${fmt(d.met.beta,2)}`);
   if(ps&&o)L.push(`POSITION DE L'UTILISATEUR : ${dec(ps.q)} actions, prix moyen ${usd(ps.p)}, valeur ${usd(o.v)}, résultat ${sgn(o.pl)} (${pct(o.plp)})${rf?`. Verdict renforcement de l'app : ${rf.t}`:''}`);else L.push("L'utilisateur n'a pas de position sur cette action.");
-  if(d.news&&d.news.length)L.push('Actualités récentes : '+d.news.slice(0,5).map(n=>`« ${n.h} » (${n.src||''}, ${new Date(n.t*1000).toLocaleDateString('fr-BE')})`).join(' ; '));
+  if(!cm&&d.news&&d.news.length)L.push('Actualités récentes : '+d.news.slice(0,3).map(n=>`« ${n.h.slice(0,90)} » (${new Date(n.t*1000).toLocaleDateString('fr-BE')})`).join(' ; '));
   return L.join('\n')}
 function ctxAll(){const rows=store.list.map(x=>{const d=D[x]||{},a=d.an,q=d.quote,o=plOf(x),rf=reinf(x);
     return`- ${x} (${(d.prof&&d.prof.name)||''}) : cours ${q?usd(q.c):'—'}, jour ${pct(q&&q.pc?q.c/q.pc-1:null,2)}, score ${a?a.score:'—'}/100, potentiel analystes ${pct(a&&a.up)}, RSI ${a?fmt(a.r[a.r.length-1],0):'—'}${o?`, POSITION ${dec(store.pos[x].q)} actions à ${usd(store.pos[x].p)} → ${pct(o.plp)} (${sgn(o.pl)})`:''}${rf?`, renforcement : ${rf.t}`:''}${a&&a.dE!=null&&a.dE>=0&&a.dE<=10?`, résultats le ${frDate(a.ed)}`:''}`});
   const P=store.list.map(plOf).filter(Boolean),v=P.reduce((x,o)=>x+o.v,0),c=P.reduce((x,o)=>x+o.cost,0);
   const top=[...new Set([...store.list,...UNIV])].filter(x=>D[x]&&D[x].an).sort((x,y)=>D[y].an.score-D[x].an.score).slice(0,6).map(x=>`${x} ${D[x].an.score}/100${store.list.includes(x)?'':' (hors favoris)'}`);
   return`FAVORIS DE L'UTILISATEUR :\n${rows.join('\n')}\n\nPORTEFEUILLE : ${P.length?`${P.length} positions, valeur ${usd(v)}, coût ${usd(c)}, résultat ${sgn(v-c)} (${pct(c?v/c-1:null)})`:'aucune position saisie'}\n\nMEILLEURS SCORES ACTUELS (favoris + 40 grandes actions US) : ${top.join(', ')||'—'}`}
-const sysPrompt=c=>`Tu es l'assistant d'analyse boursière intégré à l'application « Radar boursier ». Réponds en français, de façon claire, structurée et concise (titres courts, puces, chiffres clés), pour un investisseur particulier.
-Règles :
-- Appuie-toi d'abord sur les DONNÉES ci-dessous (calculées par l'app à partir de Finnhub, Twelve Data et Financial Modeling Prep) et cite les chiffres que tu utilises.
-- Si tu ajoutes des connaissances générales hors de ces données, signale-le et précise qu'elles peuvent être dépassées. N'invente aucun chiffre ; si une donnée manque, dis-le.
-- Ne donne pas d'ordre catégorique d'acheter ou de vendre : présente les arguments pour et contre, les niveaux à surveiller (support, stop, objectif, résultats) et les risques, puis laisse la décision à l'utilisateur.
-- Quand tu parles d'acheter, vendre ou renforcer, termine par une phrase courte rappelant que ce n'est pas un conseil en investissement.
-Date : ${new Date().toLocaleString('fr-BE')} (heure belge). ${$('#mk').textContent}.
-
+function ctxMini(){const P=store.list.map(plOf).filter(Boolean),v=P.reduce((x,o)=>x+o.v,0),c=P.reduce((x,o)=>x+o.cost,0);
+  return`Favoris : ${store.list.map(x=>{const a=D[x]&&D[x].an,o=plOf(x);return`${x} ${a?a.score:'—'}/100${o?' (position '+pct(o.plp)+')':''}`}).join(', ')}. Portefeuille : ${P.length?`${usd(v)}, ${pct(c?v/c-1:null)}`:'aucune position'}.`}
+const sysPrompt=(c,cm)=>`Tu es l'assistant de l'app « Radar boursier ». Réponds en français, SIMPLEMENT et BRIÈVEMENT : 5 à 8 puces courtes au maximum (environ 120 mots), des mots simples, seulement les chiffres clés. Termine par une ligne « En bref : … ».
+Base-toi sur les DONNÉES ci-dessous et n'invente aucun chiffre. Pas d'ordre d'acheter ou de vendre : donne le pour, le contre et le niveau à surveiller. Si tu parles d'acheter, vendre ou renforcer, ajoute « Pas un conseil en investissement. »
+Date : ${new Date().toLocaleString('fr-BE')}. ${$('#mk').textContent}.
 DONNÉES :
-${c==='all'?ctxAll():ctxStock(c)+'\n\nCONTEXTE GÉNÉRAL :\n'+ctxAll()}`;
+${c==='all'?(cm?ctxMini():ctxAll()):ctxStock(c,cm)+'\n'+ctxMini()}`;
+const hcut=(n,len)=>{const h=store.chat.filter(m=>m.r!=='err').slice(-n).map(m=>({r:m.r,txt:m.txt.length>len?m.txt.slice(0,len)+'…':m.txt}));while(h.length&&h[0].r!=='user')h.shift();return h};
 let aiStep='',aiT0=0;
 async function fetchT(u,o,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(u,{...o,signal:c.signal})}catch(e){if(c.signal.aborted)throw new Error('délai dépassé');if(!navigator.onLine){net(false);throw new Error('hors connexion')}throw new Error('connexion impossible')}finally{clearTimeout(t)}}
 const errMsg=(r,j,who)=>{const m=(j&&j.error&&(j.error.message||j.error.status))||'';if(r.status===400&&/api key|API_KEY|key not valid|invalid.*key/i.test(m)||r.status===401||r.status===403)return'clé refusée (vérifie la clé '+who+')';return(r.status===400?'requête refusée':'erreur HTTP '+r.status)+(m?' : '+String(m).slice(0,90):'')};
@@ -645,33 +643,40 @@ async function listModels(k){const c=store.aiModels||(store.aiModels={});if(c[k]
     const L=(j.data||[]).filter(m=>m.active!==false).map(m=>String(m.id||'')).filter(n=>n&&!/(whisper|guard|tts|playai|distil|orpheus|compound|safeguard|allam)/i.test(n));
     const pref=[/gpt-oss-120b/,/llama-3\.3-70b/,/llama-4-maverick/,/kimi/,/qwen/,/llama-4-scout/,/gpt-oss-20b/,/llama-3\.1-8b/],rk=n=>{const i=pref.findIndex(x=>x.test(n));return i<0?99:i};L.sort((a,b)=>rk(a)-rk(b));ids=L}
   c[k]={at:Date.now(),key:store.keys[k],m:ids.slice(0,4)};save();return c[k].m}
-async function askGemini(sys,hist){let last='';const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const think=m=>/gemini-3/.test(m)?{thinkingConfig:{thinkingLevel:'low'}}:/2\.5-flash/.test(m)?{thinkingConfig:{thinkingBudget:0}}:/2\.5-pro/.test(m)?{thinkingConfig:{thinkingBudget:128}}:{};
+async function askGemini(c){let last='';const wait=ms=>new Promise(r=>setTimeout(r,ms));
   let ms;try{ms=await listModels('gem')}catch(e){if(/clé refusée|hors connexion/.test(e.message))throw e;ms=[]}if(!ms.length)ms=['gemini-flash-latest','gemini-2.5-flash','gemini-2.5-flash-lite'];
-  for(const m of ms)for(let tr=0;tr<2;tr++){let r;aiStep=`Gemini (${m})`+(tr?' · nouvel essai':'');
-    try{r=await fetchT(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${E(store.keys.gem)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(h=>({role:h.r==='user'?'user':'model',parts:[{text:h.txt}]})),generationConfig:{temperature:.4,maxOutputTokens:4000}})},40000)}
-    catch(e){if(/hors connexion/.test(e.message))throw e;last=e.message==='délai dépassé'?'trop lent à répondre':e.message;break}
-    const j=await r.json().catch(()=>({}));
+  const sys=sysPrompt(c,false),hist=hcut(4,500);
+  for(const m of ms.slice(0,3)){let noThink=false;for(let tr=0;tr<3;tr++){let r;aiStep=`Gemini (${m})`+(tr?' · nouvel essai':'');
+    const gc={temperature:.3,maxOutputTokens:1200,...(noThink?{}:think(m))};
+    try{r=await fetchT(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${E(store.keys.gem)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(h=>({role:h.r==='user'?'user':'model',parts:[{text:h.txt}]})),generationConfig:gc})},35000)}
+    catch(e){if(/hors connexion/.test(e.message))throw e;throw new Error(e.message==='délai dépassé'?'trop lent à répondre':e.message)}
+    const j=await r.json().catch(()=>({})),em=(j.error&&j.error.message)||'';
+    if(r.status===400&&!noThink&&/think/i.test(em)){noThink=true;continue}
     if(r.status===404){last='modèle indisponible ('+m+')';break}
     if(r.status>=500){last='serveurs surchargés';if(tr===0){await wait(1500);continue}break}
     if(r.status===429){last='quota gratuit atteint';break}
     if(!r.ok)throw new Error(errMsg(r,j,'Gemini'));
-    const t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.thought?'':(p.text||'')).join('').trim();if(!t){last='réponse vide';break}return{t,prov:'Gemini · '+m}}
+    const t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.thought?'':(p.text||'')).join('').trim();if(!t){last='réponse vide';break}return{t,prov:'Gemini · '+m}}}
   if(/modèle indisponible/.test(last)&&store.aiModels)delete store.aiModels.gem;throw new Error(last||'indisponible')}
-async function askGroq(sys,hist){let last='',ms;try{ms=await listModels('groq')}catch(e){if(/clé refusée|hors connexion/.test(e.message))throw e;ms=[]}if(!ms.length)ms=['llama-3.3-70b-versatile','llama-3.1-8b-instant'];
-  for(const m of ms){let r;aiStep=`Groq (${m})`;
-  try{r=await fetchT('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+store.keys.groq},body:JSON.stringify({model:m,temperature:.4,max_tokens:3000,messages:[{role:'system',content:sys},...hist.map(h=>({role:h.r==='user'?'user':'assistant',content:h.txt}))]})},30000)}
-  catch(e){if(/hors connexion/.test(e.message))throw e;last=e.message==='délai dépassé'?'trop lent à répondre':e.message;continue}
-  const j=await r.json().catch(()=>({}));if(r.status===404||r.status>=500||(r.status===400&&/model/i.test((j.error&&j.error.message)||''))){last=r.status>=500?'serveurs surchargés':'modèle indisponible ('+m+')';continue}
-  if(r.status===429)throw new Error('quota gratuit atteint');if(!r.ok)throw new Error(errMsg(r,j,'Groq'));
-  const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||'').trim();if(!t){last='réponse vide';continue}return{t,prov:'Groq · '+m.replace(/^.*\//,'')}}
+async function askGroq(c){let last='',ms;try{ms=await listModels('groq')}catch(e){if(/clé refusée|hors connexion/.test(e.message))throw e;ms=[]}if(!ms.length)ms=['llama-3.3-70b-versatile','llama-3.1-8b-instant'];
+  const modes=[[false,4,500,900],[true,2,300,700],[true,1,300,500]];
+  for(const m of ms){for(const [cm,n,len,mt] of modes){let r;aiStep=`Groq (${m.replace(/^.*\//,'')})`+(cm?' · version courte':'');
+    try{r=await fetchT('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+store.keys.groq},body:JSON.stringify({model:m,temperature:.3,max_tokens:mt,messages:[{role:'system',content:sysPrompt(c,cm)},...hcut(n,len).map(h=>({role:h.r==='user'?'user':'assistant',content:h.txt}))]})},30000)}
+    catch(e){if(/hors connexion/.test(e.message))throw e;last=e.message==='délai dépassé'?'trop lent à répondre':e.message;break}
+    const j=await r.json().catch(()=>({})),em=(j.error&&j.error.message)||'';
+    if(r.status===413||(r.status===400&&/too large|context|tokens/i.test(em))||(r.status===429&&/tokens per minute|TPM|too large/i.test(em))){last='question trop longue pour l\'offre gratuite';continue}
+    if(r.status===404||r.status>=500||(r.status===400&&/model/i.test(em))){last=r.status>=500?'serveurs surchargés':'modèle indisponible ('+m+')';break}
+    if(r.status===429){last='quota gratuit atteint';break}if(!r.ok)throw new Error(errMsg(r,j,'Groq'));
+    const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||'').trim();if(!t){last='réponse vide';break}return{t,prov:'Groq · '+m.replace(/^.*\//,'')}}}
   if(/modèle indisponible/.test(last)&&store.aiModels)delete store.aiModels.groq;throw new Error(last||'modèle indisponible')}
 async function testKey(k){const v=$(k==='gem'?'#kGem':'#kGroq').value.trim(),out=$(k==='gem'?'#tGem':'#tGroq');if(!v){out.textContent='Colle d\'abord la clé.';out.className='tk ko';return}out.textContent='Test en cours…';out.className='tk';
   try{const r=k==='gem'?await fetchT(`https://generativelanguage.googleapis.com/v1beta/models?key=${E(v)}`,{},15000):await fetchT('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+v}},15000);const j=await r.json().catch(()=>({}));
     if(r.ok){const n=(j.models||j.data||[]).length;out.textContent=`✓ Clé valide (${n} modèles disponibles). Pense à Enregistrer.`;out.className='tk ok'}else{out.textContent='✗ '+errMsg(r,j,k==='gem'?'Gemini':'Groq');out.className='tk ko'}}
   catch(e){out.textContent='✗ '+e.message;out.className='tk ko'}}
-async function askAI(sys,hist){const errs=[];
-  if(store.keys.gem){try{const r=await askGemini(sys,hist);store.gemSt='OK';return r}catch(e){store.gemSt=e.message;errs.push('Gemini : '+e.message);if(/hors connexion/.test(e.message))throw new Error('Hors connexion : l\'assistant a besoin d\'Internet.')}}
-  if(store.keys.groq){try{const r=await askGroq(sys,hist);store.groqSt='OK';return r}catch(e){store.groqSt=e.message;errs.push('Groq : '+e.message)}}
+async function askAI(c){const errs=[];
+  if(store.keys.gem){try{const r=await askGemini(c);store.gemSt='OK';return r}catch(e){store.gemSt=e.message;errs.push('Gemini : '+e.message);if(/hors connexion/.test(e.message))throw new Error('Hors connexion : l\'assistant a besoin d\'Internet.')}}
+  if(store.keys.groq){try{const r=await askGroq(c);store.groqSt='OK';return r}catch(e){store.groqSt=e.message;errs.push('Groq : '+e.message)}}
   throw new Error(errs.length?errs.join(' · ')+(errs.some(x=>/surchargés/.test(x))?' — réessaie dans une minute'+(store.keys.groq?'':', ou ajoute une clé Groq gratuite en secours (Réglages > Sources)'):''):'Ajoute une clé gratuite Gemini ou Groq dans Réglages > Sources.')}
 function md(t){let h='',ul=false;for(let l of esc(t).split('\n')){l=l.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/__(.+?)__/g,'<b>$1</b>');
   const li=l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/),hd=l.match(/^\s*#{1,4}\s+(.*)/);
@@ -691,8 +696,8 @@ function closeAI(){$('#ai').classList.remove('open');document.body.style.overflo
 async function sendAI(txt){txt=String(txt||'').trim();if(!txt||aiBusy)return;
   store.chat.push({r:'user',txt,ctx:aiCtx,t:Date.now()});$('#aiIn').value='';$('#aiIn').style.height='';
   if(!store.keys.gem&&!store.keys.groq){store.chat.push({r:'err',txt:'Ajoute une clé gratuite Gemini (ou Groq) dans Réglages > Sources pour utiliser l\'assistant.',t:Date.now()});save();drawAI();return}
-  aiBusy=true;aiStep='Préparation';aiT0=Date.now();drawAI();const tick=setInterval(()=>{const el=$('#aiStep');if(el)el.textContent=`${aiStep} · ${Math.round((Date.now()-aiT0)/1000)} s`},1000);const hist=store.chat.filter(m=>m.r!=='err').slice(-10);while(hist.length&&hist[0].r!=='user')hist.shift();
-  try{const r=await askAI(sysPrompt(aiCtx),hist);store.chat.push({r:'ai',txt:r.t,prov:r.prov,ctx:aiCtx,t:Date.now()})}catch(e){store.chat.push({r:'err',txt:e.message,t:Date.now()})}
+  aiBusy=true;aiStep='Préparation';aiT0=Date.now();drawAI();const tick=setInterval(()=>{const el=$('#aiStep');if(el)el.textContent=`${aiStep} · ${Math.round((Date.now()-aiT0)/1000)} s`},1000);
+  try{const r=await askAI(aiCtx);store.chat.push({r:'ai',txt:r.t,prov:r.prov,ctx:aiCtx,t:Date.now()})}catch(e){store.chat.push({r:'err',txt:e.message,t:Date.now()})}
   clearInterval(tick);store.chat=store.chat.slice(-40);aiBusy=false;save();drawAI()}
 $('#bAI').addEventListener('click',()=>openAI(sel&&D[sel]&&D[sel].an&&document.querySelector('#det .askai')&&innerWidth>860?sel:'all'));
 $('#aiX').addEventListener('click',closeAI);$('#ai').addEventListener('click',e=>{if(e.target.id==='ai')closeAI()});
