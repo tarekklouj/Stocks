@@ -262,9 +262,17 @@ const KEY='radar-bourse-v1';
 let store={keys:{fh:'',td:'',av:'',fmp:'',gem:'',groq:''},list:['AAPL','MSFT','NVDA','AMZN','GOOGL','META','TSLA'],cache:{},set:{every:5,sort:'score',per:126,alertScore:true},pos:{},alerts:{}};
 let CFG={};try{CFG=JSON.parse($('#cfg').textContent)||{}}catch(e){}
 if(CFG.list&&CFG.list.length)store.list=CFG.list;if(CFG.pos)store.pos=CFG.pos;if(CFG.set)Object.assign(store.set,CFG.set);
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){const def=store;store=Object.assign({},def,s);store.keys=Object.assign({},def.keys,s.keys);store.set=Object.assign({},def.set,s.set);store.pos=s.pos||def.pos;store.alerts=s.alerts||{};store.cache=s.cache||{}}}catch(e){}
+const KC='radar-bourse-cache-v1',KB='radar-bourse-backup-v1';
+const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+{const s0=rd(KEY),b0=rd(KB);if((!s0||!s0.list||!s0.list.length)&&b0&&b0.list&&b0.list.length){try{localStorage.setItem(KEY,JSON.stringify(b0))}catch(e){}}}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){const def=store;store=Object.assign({},def,s);store.keys=Object.assign({},def.keys,s.keys);store.set=Object.assign({},def.set,s.set);store.pos=s.pos||def.pos;store.alerts=s.alerts||{};const h=rd(KC);store.cache=(h&&h.cache)||s.cache||{};store.ic=(h&&h.ic)||s.ic||{}}}catch(e){}
 if(CFG.keys)for(const k of['fh','td','av','fmp','gem','groq'])if(!store.keys[k]&&CFG.keys[k])store.keys[k]=CFG.keys[k];
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+function save(){const ess={...store};delete ess.cache;delete ess.ic;const js=JSON.stringify(ess);
+  try{localStorage.setItem(KEY,js);localStorage.setItem(KB,js)}catch(e){try{localStorage.removeItem(KC);localStorage.setItem(KEY,js);localStorage.setItem(KB,js)}catch(e2){}}
+  const put=()=>localStorage.setItem(KC,JSON.stringify({cache:store.cache,ic:store.ic}));
+  try{put()}catch(e){/* mémoire pleine : on fait de la place, du moins utile au plus utile */
+    const fav=new Set(store.list),steps=[()=>{for(const k in store.ic||{})if(/(5Y|ALL)$/.test(k))delete store.ic[k]},()=>{for(const k in store.cache)if(!fav.has(k))delete store.cache[k]},()=>{store.ic={}},()=>{for(const k in store.cache){delete store.cache[k].news;delete store.cache[k].candles}}];
+    for(const f of steps){f();try{put();return}catch(e2){}}try{localStorage.removeItem(KC)}catch(e3){}}}
 const D={};let sel=store.list[0]||null,note='',lastRef=0;const dirty=new Set();
 const demo=()=>!(store.keys.fh&&store.keys.td);
 const fmt=(v,d=2)=>v==null||!isFinite(v)?'—':v.toLocaleString('fr-BE',{minimumFractionDigits:d,maximumFractionDigits:d});
