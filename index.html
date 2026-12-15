@@ -174,6 +174,7 @@ footer{max-width:1240px;margin:auto;padding:8px 16px calc(96px + env(safe-area-i
 .dot.ok{color:var(--up)}.dot.ko{color:var(--dn)}.dot.wa{color:var(--warn)}
 .key small,.grp small,.hint{color:var(--mut);font-size:13px;margin:0;line-height:1.45}
 .key input{font-family:ui-monospace,Menlo,monospace;width:100%}
+.tkr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.tkr button{min-height:38px;font-size:14px;padding:0 12px}.tk{font-size:13px;color:var(--mut)}.tk.ok{color:var(--up)}.tk.ko{color:var(--dn)}
 .key a{color:var(--acc);font-size:14px;font-weight:600;text-decoration:none;justify-self:start}
 .grp select{width:100%}
 #tCode{font:16px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);width:100%;resize:vertical}
@@ -217,8 +218,8 @@ Sources : cours en temps réel, consensus des analystes, actualités et dates de
     <div class="key"><div class="kh"><b>Alpha Vantage</b><span class="badge">secours</span><i class="dot" id="dAv"></i></div><small>Objectifs de cours si FMP manque, 25 requêtes par jour</small><input id="kAv" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Colle ta clé Alpha Vantage"><a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener">Obtenir une clé gratuite →</a></div>
     <div id="diag" class="hint"></div>
     <p class="hint" style="margin-top:6px"><b style="color:var(--ink)">Assistant IA (gratuit)</b> · Gemini répond en premier, Groq prend le relais si besoin.</p>
-    <div class="key"><div class="kh"><b>Google Gemini</b><span class="badge req">assistant</span><i class="dot" id="dGem"></i></div><small>Répond à tes questions sur tes actions et ton portefeuille</small><input id="kGem" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Colle ta clé Gemini"><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Obtenir une clé gratuite →</a></div>
-    <div class="key"><div class="kh"><b>Groq</b><span class="badge">secours</span><i class="dot" id="dGroq"></i></div><small>Prend le relais si le quota gratuit de Gemini est atteint</small><input id="kGroq" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Colle ta clé Groq"><a href="https://console.groq.com/keys" target="_blank" rel="noopener">Obtenir une clé gratuite →</a></div>
+    <div class="key"><div class="kh"><b>Google Gemini</b><span class="badge req">assistant</span><i class="dot" id="dGem"></i></div><small>Répond à tes questions sur tes actions et ton portefeuille</small><input id="kGem" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Colle ta clé Gemini"><div class="tkr"><button type="button" data-test="gem">Tester la clé</button><span id="tGem" class="tk" aria-live="polite"></span></div><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Obtenir une clé gratuite →</a></div>
+    <div class="key"><div class="kh"><b>Groq</b><span class="badge">secours</span><i class="dot" id="dGroq"></i></div><small>Prend le relais si le quota gratuit de Gemini est atteint</small><input id="kGroq" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Colle ta clé Groq"><div class="tkr"><button type="button" data-test="groq">Tester la clé</button><span id="tGroq" class="tk" aria-live="polite"></span></div><a href="https://console.groq.com/keys" target="_blank" rel="noopener">Obtenir une clé gratuite →</a></div>
   </div>
   <div class="pane" id="t2" role="tabpanel" hidden>
     <div class="grp"><label for="sEvery"><b>Actualisation automatique</b></label>
@@ -632,22 +633,31 @@ Date : ${new Date().toLocaleString('fr-BE')} (heure belge). ${$('#mk').textConte
 
 DONNÉES :
 ${c==='all'?ctxAll():ctxStock(c)+'\n\nCONTEXTE GÉNÉRAL :\n'+ctxAll()}`;
+let aiStep='',aiT0=0;
+async function fetchT(u,o,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(u,{...o,signal:c.signal})}catch(e){if(c.signal.aborted)throw new Error('délai dépassé');if(!navigator.onLine){net(false);throw new Error('hors connexion')}throw new Error('connexion impossible')}finally{clearTimeout(t)}}
+const errMsg=(r,j,who)=>{const m=(j&&j.error&&(j.error.message||j.error.status))||'';if(r.status===400&&/api key|API_KEY|key not valid|invalid.*key/i.test(m)||r.status===401||r.status===403)return'clé refusée (vérifie la clé '+who+')';return(r.status===400?'requête refusée':'erreur HTTP '+r.status)+(m?' : '+String(m).slice(0,90):'')};
 async function askGemini(sys,hist){let last='';const wait=ms=>new Promise(r=>setTimeout(r,ms));
-  for(const m of['gemini-flash-latest','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash'])for(let tr=0;tr<2;tr++){let r;
-    try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${E(store.keys.gem)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(h=>({role:h.r==='user'?'user':'model',parts:[{text:h.txt}]})),generationConfig:{temperature:.4,maxOutputTokens:2000}})})}catch(e){net(false);throw new Error('hors connexion')}
+  for(const m of['gemini-flash-latest','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash'])for(let tr=0;tr<2;tr++){let r;aiStep=`Gemini (${m})`+(tr?' · nouvel essai':'');
+    try{r=await fetchT(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${E(store.keys.gem)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(h=>({role:h.r==='user'?'user':'model',parts:[{text:h.txt}]})),generationConfig:{temperature:.4,maxOutputTokens:4000}})},40000)}
+    catch(e){if(/hors connexion/.test(e.message))throw e;last=e.message==='délai dépassé'?'trop lent à répondre':e.message;break}
     const j=await r.json().catch(()=>({}));
     if(r.status===404){last='modèle indisponible';break}
     if(r.status>=500){last='serveurs surchargés';if(tr===0){await wait(1500);continue}break}
     if(r.status===429){last='quota gratuit atteint';break}
-    if(!r.ok)throw new Error(r.status===400||r.status===401||r.status===403?'clé refusée':'erreur HTTP '+r.status);
-    const t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||'').join('').trim();if(!t){last='réponse vide';break}return{t,prov:'Gemini'}}
+    if(!r.ok)throw new Error(errMsg(r,j,'Gemini'));
+    const t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.thought?'':(p.text||'')).join('').trim();if(!t){last='réponse vide';break}return{t,prov:'Gemini'}}
   throw new Error(last||'indisponible')}
-async function askGroq(sys,hist){for(const m of['llama-3.3-70b-versatile','llama-3.1-8b-instant']){let r;
-  try{r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+store.keys.groq},body:JSON.stringify({model:m,temperature:.4,max_tokens:2000,messages:[{role:'system',content:sys},...hist.map(h=>({role:h.r==='user'?'user':'assistant',content:h.txt}))]})})}catch(e){net(false);throw new Error('hors connexion')}
-  const j=await r.json().catch(()=>({}));if(r.status===404||r.status>=500||(r.status===400&&/model/i.test((j.error&&j.error.message)||'')))continue;
-  if(!r.ok)throw new Error(r.status===429?'quota gratuit atteint':r.status===401||r.status===403?'clé refusée':'erreur HTTP '+r.status);
-  const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||'').trim();if(!t)throw new Error('réponse vide');return{t,prov:'Groq'}}
-  throw new Error('modèle indisponible')}
+async function askGroq(sys,hist){let last='';for(const m of['llama-3.3-70b-versatile','llama-3.1-8b-instant']){let r;aiStep=`Groq (${m})`;
+  try{r=await fetchT('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+store.keys.groq},body:JSON.stringify({model:m,temperature:.4,max_tokens:2000,messages:[{role:'system',content:sys},...hist.map(h=>({role:h.r==='user'?'user':'assistant',content:h.txt}))]})},30000)}
+  catch(e){if(/hors connexion/.test(e.message))throw e;last=e.message==='délai dépassé'?'trop lent à répondre':e.message;continue}
+  const j=await r.json().catch(()=>({}));if(r.status===404||r.status>=500||(r.status===400&&/model/i.test((j.error&&j.error.message)||''))){last=r.status>=500?'serveurs surchargés':'modèle indisponible';continue}
+  if(r.status===429)throw new Error('quota gratuit atteint');if(!r.ok)throw new Error(errMsg(r,j,'Groq'));
+  const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||'').trim();if(!t){last='réponse vide';continue}return{t,prov:'Groq'}}
+  throw new Error(last||'modèle indisponible')}
+async function testKey(k){const v=$(k==='gem'?'#kGem':'#kGroq').value.trim(),out=$(k==='gem'?'#tGem':'#tGroq');if(!v){out.textContent='Colle d\'abord la clé.';out.className='tk ko';return}out.textContent='Test en cours…';out.className='tk';
+  try{const r=k==='gem'?await fetchT(`https://generativelanguage.googleapis.com/v1beta/models?key=${E(v)}`,{},15000):await fetchT('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+v}},15000);const j=await r.json().catch(()=>({}));
+    if(r.ok){const n=(j.models||j.data||[]).length;out.textContent=`✓ Clé valide (${n} modèles disponibles). Pense à Enregistrer.`;out.className='tk ok'}else{out.textContent='✗ '+errMsg(r,j,k==='gem'?'Gemini':'Groq');out.className='tk ko'}}
+  catch(e){out.textContent='✗ '+e.message;out.className='tk ko'}}
 async function askAI(sys,hist){const errs=[];
   if(store.keys.gem){try{const r=await askGemini(sys,hist);store.gemSt='OK';return r}catch(e){store.gemSt=e.message;errs.push('Gemini : '+e.message);if(/hors connexion/.test(e.message))throw new Error('Hors connexion : l\'assistant a besoin d\'Internet.')}}
   if(store.keys.groq){try{const r=await askGroq(sys,hist);store.groqSt='OK';return r}catch(e){store.groqSt=e.message;errs.push('Groq : '+e.message)}}
@@ -661,7 +671,7 @@ function drawAI(){const C=$('#aiC'),opts=['all',...store.list];if(aiCtx!=='all'&
   const M=$('#aiM'),noKey=!store.keys.gem&&!store.keys.groq;
   M.innerHTML=(store.chat.length?store.chat.map(m=>m.r==='user'?`<div class="msg u">${esc(m.txt)}</div>`:m.r==='err'?`<div class="msg e">${esc(m.txt)}</div>`:`<div class="msg a">${md(m.txt)}<small>${esc(m.prov||'')} · ${hm(m.t)}${m.ctx&&m.ctx!=='all'?' · '+esc(m.ctx):''}</small></div>`).join(''):
     `<div class="welcome">${'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".7"/></svg>'}<b style="color:var(--ink)">Pose une question sur tes actions</b><span>L'assistant reçoit les données de l'app : cours, indicateurs, score, objectifs des analystes, actualités et tes positions.</span>${noKey?'<span style="color:var(--warn)">Ajoute d\'abord une clé gratuite Gemini dans Réglages > Sources.</span>':''}<small>Réponses générées par une IA : elles peuvent contenir des erreurs et ne sont pas des conseils en investissement.</small></div>`)
-    +(aiBusy?'<div class="msg a dots" aria-label="Réponse en cours"><i></i><i></i><i></i></div>':'');
+    +(aiBusy?`<div class="msg a"><span class="dots"><i></i><i></i><i></i></span><small id="aiStep">${esc(aiStep)}…</small></div>`:'');
   M.scrollTop=M.scrollHeight;
   $('#aiS').innerHTML=aiQs(aiCtx).map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join('');
   $('#aiF button').disabled=aiBusy}
@@ -670,9 +680,9 @@ function closeAI(){$('#ai').classList.remove('open');document.body.style.overflo
 async function sendAI(txt){txt=String(txt||'').trim();if(!txt||aiBusy)return;
   store.chat.push({r:'user',txt,ctx:aiCtx,t:Date.now()});$('#aiIn').value='';$('#aiIn').style.height='';
   if(!store.keys.gem&&!store.keys.groq){store.chat.push({r:'err',txt:'Ajoute une clé gratuite Gemini (ou Groq) dans Réglages > Sources pour utiliser l\'assistant.',t:Date.now()});save();drawAI();return}
-  aiBusy=true;drawAI();const hist=store.chat.filter(m=>m.r!=='err').slice(-10);while(hist.length&&hist[0].r!=='user')hist.shift();
+  aiBusy=true;aiStep='Préparation';aiT0=Date.now();drawAI();const tick=setInterval(()=>{const el=$('#aiStep');if(el)el.textContent=`${aiStep} · ${Math.round((Date.now()-aiT0)/1000)} s`},1000);const hist=store.chat.filter(m=>m.r!=='err').slice(-10);while(hist.length&&hist[0].r!=='user')hist.shift();
   try{const r=await askAI(sysPrompt(aiCtx),hist);store.chat.push({r:'ai',txt:r.t,prov:r.prov,ctx:aiCtx,t:Date.now()})}catch(e){store.chat.push({r:'err',txt:e.message,t:Date.now()})}
-  store.chat=store.chat.slice(-40);aiBusy=false;save();drawAI()}
+  clearInterval(tick);store.chat=store.chat.slice(-40);aiBusy=false;save();drawAI()}
 $('#bAI').addEventListener('click',()=>openAI(sel&&D[sel]&&D[sel].an&&document.querySelector('#det .askai')&&innerWidth>860?sel:'all'));
 $('#aiX').addEventListener('click',closeAI);$('#ai').addEventListener('click',e=>{if(e.target.id==='ai')closeAI()});
 $('#ai').addEventListener('keydown',e=>{if(e.key==='Escape')closeAI()});
@@ -732,10 +742,11 @@ $('#fAdd').addEventListener('submit',async e=>{e.preventDefault();const raw=$('#
   $('#iAdd').value='';if(!store.list.includes(s)){store.list.push(s);save();sub(s);load(s)}sel=s;draw()});
 $('#bRef').addEventListener('click',()=>{note='';if(demo())loadAll(true);else loadAll(true)});
 const dlg=$('#dlg');
-$('#bKeys').addEventListener('click',()=>{$('#kFh').value=store.keys.fh;$('#kTd').value=store.keys.td;$('#kAv').value=store.keys.av;$('#kFmp').value=store.keys.fmp||'';$('#kGem').value=store.keys.gem||'';$('#kGroq').value=store.keys.groq||'';$('#sEvery').value=String(store.set.every);$('#cScore').checked=!!store.set.alertScore;$('#diag').innerHTML=diag();dots();tab('t1');document.body.style.overflow='hidden';dlg.classList.add('open');$('#dlg form').scrollTop=0});
+$('#bKeys').addEventListener('click',()=>{$('#kFh').value=store.keys.fh;$('#kTd').value=store.keys.td;$('#kAv').value=store.keys.av;$('#kFmp').value=store.keys.fmp||'';$('#kGem').value=store.keys.gem||'';$('#tGem').textContent='';$('#tGroq').textContent='';$('#kGroq').value=store.keys.groq||'';$('#sEvery').value=String(store.set.every);$('#cScore').checked=!!store.set.alertScore;$('#diag').innerHTML=diag();dots();tab('t1');document.body.style.overflow='hidden';dlg.classList.add('open');$('#dlg form').scrollTop=0});
 const closeDlg=()=>{dlg.classList.remove('open');document.body.style.overflow=icFull?'hidden':''};
 $('#bCancel').addEventListener('click',closeDlg);dlg.addEventListener('click',e=>{if(e.target===dlg)closeDlg()});
 const tab=id=>{for(const x of document.querySelectorAll('.tabs [data-tab]')){const on=x.dataset.tab===id;x.setAttribute('aria-selected',on);$('#'+x.dataset.tab).hidden=!on}};
+$('#t1').addEventListener('click',e=>{const b=e.target.closest('[data-test]');if(b)testKey(b.dataset.test)});
 $('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)tab(b.dataset.tab)});
 function dots(){const any=f=>Object.values(D).some(f),set=(id,k,c,t)=>{const el=$(id);el.className='dot '+(store.keys[k]?c:'');el.textContent=store.keys[k]?t:'pas de clé'};
   set('#dFh','fh',offline?'wa':any(d=>d.quote&&d.prof)?'ok':'wa',offline?'hors connexion':any(d=>d.quote&&d.prof)?'connectée':'à vérifier');
