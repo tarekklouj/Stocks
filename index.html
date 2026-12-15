@@ -186,6 +186,7 @@ footer{max-width:1240px;margin:auto;padding:8px 16px calc(96px + env(safe-area-i
 .foot{position:sticky;bottom:0;background:var(--bg);padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);margin-top:auto}
 .foot .pri{width:100%;background:var(--acc);color:var(--on);border:0;font-weight:600;min-height:50px;border-radius:14px;font-size:17px}
 .fab{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:15;background:var(--acc);color:var(--on);border:0;border-radius:28px;min-height:54px;padding:0 20px 0 16px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.35)}.fab svg{width:22px;height:22px}
+@media(max-width:600px){.fab{width:56px;height:56px;padding:0;justify-content:center;border-radius:50%}.fab span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 #ai{position:fixed;inset:0;z-index:31;background:rgba(5,6,20,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center}#ai.open{display:flex}@media(min-width:700px){#ai{align-items:center;padding:24px}}
 .aiw{background:var(--bg);width:100%;max-width:660px;height:94dvh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden}@media(min-width:700px){.aiw{border-radius:22px;height:min(880px,92dvh)}}
 .aibar{display:flex;gap:8px;align-items:center;padding:4px 20px 12px;border-bottom:1px solid var(--line)}.aibar select{flex:1}.aibar button{min-height:40px;font-size:14px;padding:0 12px;background:var(--card);border:0}
@@ -528,18 +529,20 @@ function drawDetail(live){const el=$('#det');if(!sel||!D[sel]){el.innerHTML='<p 
   el.innerHTML=h;charts();calcRf()}
 
 /* ---------- recherche d'opportunités ---------- */
-const UNIV=['AAPL','MSFT','NVDA','AMZN','GOOGL','META','TSLA','AVGO','JPM','V','MA','LLY','UNH','XOM','JNJ','PG','COST','HD','NFLX','AMD','ORCL','CRM','ADBE','KO','PEP','WMT','BAC','CSCO','QCOM','DIS','MCD','NKE','PLTR','UBER','ABBV','MRK','CVX','TMO','INTU','NOW'];
+const UNIV=['AAPL','MSFT','NVDA','AMZN','GOOGL','META','TSLA','AVGO','JPM','V','MA','LLY','UNH','XOM','JNJ','PG','COST','HD','NFLX','AMD','ORCL','CRM','ADBE','KO','PEP','WMT','BAC','CSCO','QCOM','DIS','MCD','NKE','PLTR','UBER','ABBV','MRK','CVX','TMO','INTU','NOW','GS','CAT','GE','IBM','SHOP','ARM','MU','PANW','ANET','SPOT'];
 let scanSt={run:false,done:0,tot:0};
+const rec=x=>{const d=D[x],a=d&&d.an;if(!a)return;store.scanRes=store.scanRes||{};store.scanRes[x]={s:a.score,u:a.up,n:(d.prof&&d.prof.name)||'',p:a.p,t:Date.now()}};
 async function scan(){if(scanSt.run)return;const L=UNIV.filter(x=>!store.list.includes(x));scanSt={run:true,done:0,tot:L.length};drawTop();
-  for(const x of L){try{await load(x,false)}catch(e){}scanSt.done++;drawTop()}
+  for(const x of L){try{await load(x,false);rec(x)}catch(e){}scanSt.done++;if(scanSt.done%5===0)save();drawTop()}
   scanSt.run=false;store.scanAt=Date.now();save();drawTop()}
-function drawTop(){const el=$('#top3');if(!el)return;const all=[...new Set([...store.list,...UNIV])].filter(x=>D[x]&&D[x].an).map(x=>({s:x,a:D[x].an,d:D[x]})).sort((x,y)=>y.a.score-x.a.score);
-  const best=all.filter(x=>x.a.score>=60).slice(0,3),fav=x=>store.list.includes(x);
-  const prog=scanSt.run?`Analyse de ${scanSt.tot} grandes actions US en cours : ${scanSt.done}/${scanSt.tot} (quotas gratuits, environ 8 par minute)…`:store.scanAt?`${all.length} actions analysées · dernière recherche à ${hm(store.scanAt)}`:`Classement sur tes ${store.list.length} favoris.`;
-  el.innerHTML=`<h3>Top opportunités</h3>${best.length?best.map((x,i)=>`<button type="button" class="tp" data-top="${esc(x.s)}"><span class="rk">${i+1}</span><span><b>${esc(x.s)}${fav(x.s)?'':'<span class="tag a">nouveau</span>'}</b><small>${esc((x.d.prof&&x.d.prof.name)||'')}${x.a.up!=null?' · potentiel '+pct(x.a.up):''}</small></span><span class="pill ${x.a.score>=70?'g':'o'}">${x.a.score}</span></button>`).join(''):'<p class="mut">Aucune action avec un score d\'au moins 60 pour l\'instant.</p>'}
-  <p class="mut">${esc(prog)}</p>${scanSt.run?'':`<button type="button" id="bScan">${store.scanAt?'Relancer la recherche':'Chercher parmi 40 grandes actions US'}</button>`}<p class="mut">Classement automatique selon le score, pas un conseil d'investissement.</p>`}
+function drawTop(){const el=$('#top3');if(!el)return;const R=store.scanRes||{};
+  const cand=UNIV.filter(x=>!store.list.includes(x)).map(x=>{const d=D[x],a=d&&d.an;if(a)return{s:x,sc:a.score,u:a.up,n:(d.prof&&d.prof.name)||''};const r=R[x];return r?{s:x,sc:r.s,u:r.u,n:r.n}:null}).filter(Boolean).sort((a,b)=>b.sc-a.sc);
+  const best=cand.slice(0,3),good=best.length&&best[0].sc>=60;
+  const prog=scanSt.run?`Recherche en cours parmi ${scanSt.tot} grandes actions US : ${scanSt.done}/${scanSt.tot} (quotas gratuits, environ 8 par minute)…`:store.scanAt?`${cand.length} actions hors favoris analysées · dernière recherche à ${hm(store.scanAt)}`:'';
+  el.innerHTML=`<h3>Top opportunités</h3><p class="mut" style="margin-top:-2px">Hors de tes favoris${good?'':', meilleurs scores du moment'}</p>${best.length?best.map((x,i)=>`<button type="button" class="tp" data-top="${esc(x.s)}"><span class="rk">${i+1}</span><span><b>${esc(x.s)}</b><small>${esc(x.n)}${x.u!=null?' · potentiel '+pct(x.u):''}</small></span><span class="pill ${x.sc>=70?'g':x.sc>=50?'o':''}">${x.sc}</span></button>`).join(''):`<p class="mut">${scanSt.run?'Premiers résultats dans quelques instants…':'Lance la recherche pour découvrir 3 actions intéressantes hors de tes favoris.'}</p>`}
+  <p class="mut">${esc(prog)}</p>${scanSt.run?'':`<button type="button" id="bScan">${store.scanAt?'Relancer la recherche':'Chercher 3 opportunités hors favoris'}</button>`}<p class="mut">Touche une action pour voir son analyse et l'ajouter à tes favoris. Classement automatique, pas un conseil d'investissement.</p>`}
 $('#pf').addEventListener('click',e=>{const b=e.target.closest('[data-top]');if(!b)return;sel=b.dataset.top;drawList();drawDetail();$('#det').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
-$('#top3').addEventListener('click',e=>{if(e.target.closest('#bScan')){scan();return}const b=e.target.closest('[data-top]');if(!b)return;sel=b.dataset.top;drawList();drawDetail();if(innerWidth<=860)$('#det').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+$('#top3').addEventListener('click',e=>{if(e.target.closest('#bScan')){scan();return}const b=e.target.closest('[data-top]');if(!b)return;sel=b.dataset.top;if(!D[sel]||!D[sel].an)load(sel,false);drawList();drawDetail();if(innerWidth<=860)$('#det').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 
 /* ---------- graphique de cours (style courtier) ---------- */
 const RNG=['1D','5D','1M','6M','YTD','1Y','5Y','ALL'],RL={'1D':'1J','5D':'5J','1M':'1M','6M':'6M',YTD:'YTD','1Y':'1A','5Y':'5A',ALL:'Tout'};
