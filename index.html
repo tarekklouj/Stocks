@@ -484,8 +484,10 @@ function drawList(flash){
     return`<button type="button" class="row${flash&&flash.includes(s)?' flash':''}" data-s="${esc(s)}" aria-current="${s===sel}"><span><b>${esc(s)}${dE!=null&&dE>=0&&dE<=7?`<span class="tag e">résultats ${dE===0?'auj.':'J-'+dE}</span>`:''}${(()=>{const r=reinf(s);return r&&r.v==='g'?'<span class="tag g">renforcer</span>':''})()}${al&&(al.above||al.below)?'<span class="tag a">alerte</span>':''}</b><small>${sub}</small></span>${spk(d.an)}<span class="px">${q?usd(q.c):'—'}<small class="${cls(ch)}">${pct(ch,2)}</small></span><span class="pill ${kk}" title="Score d'opportunité">${sc??'…'}</span></button>`}).join('')}
 function draw(){drawTop();drawPf();drawList();drawDetail();status()}
 
+let detPending=false;
+$('#det').addEventListener('focusout',()=>setTimeout(()=>{const ae=document.activeElement,el=$('#det');if(detPending&&!(ae&&el.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))drawDetail()},300));
 function drawDetail(live){const el=$('#det');if(!sel||!D[sel]){el.innerHTML='<p class="mut">Ajoute une action à tes favoris pour commencer.</p>';return}
-  if(live&&scrub)return;if(live&&el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+  if(live&&scrub)return;{const ae=document.activeElement;if(ae&&el.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)){detPending=true;return}}detPending=false;
   const d=D[sel],a=d.an,q=d.quote,ch=q&&q.pc?q.c/q.pc-1:null;
   let h=`<div class="top"><h2>${esc(sel)}</h2><span class="big">${q?usd(q.c):'—'}</span><span class="${cls(ch)} chg" style="font-weight:600">${q&&q.pc?sgn(q.c-q.pc)+' ('+pct(ch,2)+')':''}</span><span class="nm">${esc([(d.prof&&d.prof.name)||(d.ov&&d.ov.name),(d.prof&&d.prof.sector)||(d.ov&&d.ov.sector)].filter(x=>x&&x!=='—').join(' · '))}</span></div>`;
   if(d.err)h+=`<p class="err">${esc(d.err)}</p>`;
