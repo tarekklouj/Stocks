@@ -637,19 +637,33 @@ function briefFacts(){const F=[],L=store.list.filter(x=>D[x]&&D[x].an),B=x=>`<b>
   const A=store.list.filter(x=>{const al=store.alerts[x],q=D[x]&&D[x].quote;return al&&q&&((al.above&&q.c<al.above&&q.c>=al.above*.97)||(al.below&&q.c>al.below&&q.c<=al.below*1.03))});
   if(A.length)F.push(['',`Alertes de prix proches (moins de 3 %) : ${A.map(B).join(', ')}`]);
   const G=L.filter(x=>D[x].an.score>=70);if(G.length)F.push(['up',`Opportunités dans tes favoris : ${G.map(x=>`${B(x)} ${D[x].an.score}`).join(', ')}`]);
-  {const CX=store.clist.map(ck),PC=CX.map(plOf).filter(Boolean);const btc=D['c:BTC']&&D['c:BTC'].quote;if(PC.length||btc){const v=PC.reduce((t,o)=>t+o.v,0),dy=PC.reduce((t,o)=>t+(o.day||0),0);F.push(['',`Cryptos : ${PC.length?`portefeuille ${usd(v)} (<span class="${cls(dy)}">${sgn(dy)} sur 24 h</span>)`:''}${PC.length&&btc?' · ':''}${btc?`BTC ${usd(btc.c)} <span class="${cls(btc.c-btc.pc)}">${pct(btc.pc?btc.c/btc.pc-1:null,1)}</span>`:''}${FNG?` · Fear & Greed ${FNG.v}`:''}`])}}
   const T=topCand().filter(x=>x.sc>=60).slice(0,3);if(T.length)F.push(['up',`Hors favoris : ${T.map(x=>`${B(x.s)} ${x.sc}`).join(', ')}`]);
   return F}
-let briefBusy=false;
-async function genBrief(){if(briefBusy)return;briefBusy=true;drawBrief();
-  try{const r=await askAI('all',[{r:'user',txt:"Fais mon briefing boursier du jour en 5 puces maximum : ce qui a bougé dans mes positions et favoris, les résultats à venir, les positions à renforcer ou à surveiller, et les opportunités. Termine par « En bref : … »."}]);store.brief={date:today(),txt:r.t,prov:r.prov,t:Date.now()}}
-  catch(e){store.brief={date:today(),err:e.message,t:Date.now()}}briefBusy=false;save();drawBrief()}
-function drawBrief(){const el=$('#brief');if(!el)return;const F=briefFacts(),b=store.brief&&store.brief.date===today()?store.brief:null,hasAI=store.keys.gem||store.keys.groq;
-  el.innerHTML=`<div class="bh"><h3>Briefing du jour</h3><span class="mut">${new Date().toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long'})}</span></div>
+function briefFactsC(){const F=[],K=store.clist.map(ck),L=K.filter(x=>D[x]&&D[x].an),B=x=>`<b>${esc(disp(x))}</b>`;
+  const P=K.map(plOf).filter(Boolean),rl=realOf(K);if(P.length){const v=P.reduce((t,o)=>t+o.v,0),c=P.reduce((t,o)=>t+o.cost,0),dy=P.reduce((t,o)=>t+(o.day||0),0);F.push(['',`Portefeuille crypto ${usd(v)} : <span class="${cls(dy)}">${sgn(dy)} sur 24 h</span>, <span class="${cls(v-c)}">${pct(c?v/c-1:null)} au total</span>${rl?` · réalisé <span class="${cls(rl)}">${sgn(rl)}</span>`:''}`])}
+  if(FNG&&FNG.v!=null)F.push([FNG.v<=25?'up':'',`Fear & Greed ${FNG.v} : ${fgLab(FNG.v)}${FNG.v<=25?', historiquement souvent une zone d\'achat':FNG.v>75?', prudence':''}`]);
+  const ch=L.map(x=>[x,D[x].quote&&D[x].quote.pc?D[x].quote.c/D[x].quote.pc-1:null]).filter(z=>z[1]!=null).sort((a,b)=>b[1]-a[1]);
+  if(ch.length>1)F.push(['',`Sur 24 h, plus forte hausse : ${B(ch[0][0])} <span class="${cls(ch[0][1])}">${pct(ch[0][1],2)}</span> · plus forte baisse : ${B(ch[ch.length-1][0])} <span class="${cls(ch[ch.length-1][1])}">${pct(ch[ch.length-1][1],2)}</span>`]);
+  else if(ch.length===1)F.push(['',`${B(ch[0][0])} sur 24 h : <span class="${cls(ch[0][1])}">${pct(ch[0][1],2)}</span>`]);
+  const w=L.map(x=>[x,D[x].mk&&D[x].mk.ch7]).filter(z=>z[1]!=null);if(w.length)F.push(['',`Sur 7 jours : ${w.map(([x,v])=>`${B(x)} <span class="${cls(v)}">${pct(v/100,1)}</span>`).join(', ')}`]);
+  const R=K.filter(x=>{const r=reinf(x);return r&&r.v==='g'});if(R.length)F.push(['up',`Bon moment pour renforcer : ${R.map(B).join(', ')}`]);
+  const A=K.filter(x=>{const al=store.alerts[x],q=D[x]&&D[x].quote;return al&&q&&((al.above&&q.c<al.above&&q.c>=al.above*.97)||(al.below&&q.c>al.below&&q.c<=al.below*1.03))});if(A.length)F.push(['',`Alertes de prix proches (moins de 3 %) : ${A.map(B).join(', ')}`]);
+  const G=L.filter(x=>D[x].an.score>=70);if(G.length)F.push(['up',`Opportunités : ${G.map(x=>`${B(x)} ${D[x].an.score}`).join(', ')}`]);
+  return F}
+if(store.brief&&!store.brief.split)delete store.brief;
+const BQ={s:"Fais mon briefing ACTIONS du jour en 5 puces maximum : ce qui a bougé dans mes positions et favoris, les résultats à venir, les positions à renforcer ou à surveiller, et les opportunités. Ne parle pas des cryptos. Termine par « En bref : … ».",
+  c:"Fais mon briefing CRYPTOS du jour en 5 puces maximum : ce qui a bougé sur mes cryptos et mon portefeuille crypto, le sentiment du marché (Fear & Greed), les cryptos à renforcer ou à surveiller. Ne parle pas des actions. Termine par « En bref : … »."};
+const briefBusy={s:false,c:false},bKey=v=>v==='c'?'cbrief':'brief';
+async function genBrief(v){if(briefBusy[v])return;briefBusy[v]=true;drawBrief();
+  try{const r=await askAI(v==='c'?'crypto':'all',[{r:'user',txt:BQ[v]}]);store[bKey(v)]={date:today(),txt:r.t,prov:r.prov,t:Date.now(),split:1}}
+  catch(e){store[bKey(v)]={date:today(),err:e.message,t:Date.now()}}briefBusy[v]=false;save();drawBrief()}
+function drawBrief(){const el=$('#brief');if(!el)return;const v=store.set.view==='c'?'c':'s',F=v==='c'?briefFactsC():briefFacts(),B0=store[bKey(v)],b=B0&&B0.date===today()?B0:null,hasAI=store.keys.gem||store.keys.groq,busy=briefBusy[v];
+  el.innerHTML=`<div class="bh"><h3>${v==='c'?'Briefing crypto':'Briefing actions'}</h3><span class="mut">${new Date().toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long'})}</span></div>
   ${F.length?`<ul class="bf">${F.map(([c,t])=>`<li class="${c}">${t}</li>`).join('')}</ul>`:'<p class="mut" style="margin:0">Les données se chargent…</p>'}
-  ${hasAI?`<div class="bai">${briefBusy?'<p class="mut" style="margin:0"><span class="dots"><i></i><i></i><i></i></span> Résumé IA en préparation…</p>':b?(b.err?`<p class="err" style="margin:0">Résumé IA indisponible : ${esc(b.err)}</p>`:`<div class="msg a">${md(b.txt)}<small>Résumé IA · ${esc(b.prov||'')} · ${hm(b.t)}</small></div>`):''}${briefBusy?'':`<button type="button" id="bBrief">${b&&!b.err?'Régénérer le résumé IA':'Résumé IA du jour'}</button>`}</div>`:'<p class="mut" style="font-size:13px;margin:8px 0 0">Ajoute une clé Gemini (Réglages) pour recevoir aussi un résumé IA chaque jour.</p>'}`}
-$('#brief').addEventListener('click',e=>{if(e.target.closest('#bBrief'))genBrief()});
-setInterval(()=>{if(demo()||offline||briefBusy||!(store.keys.gem||store.keys.groq))return;if(store.brief&&store.brief.date===today())return;const n=store.list.length,k=store.list.filter(x=>D[x]&&D[x].an).length;if(n&&k>=n*.8)genBrief()},10000);
+  ${hasAI?`<div class="bai">${busy?'<p class="mut" style="margin:0"><span class="dots"><i></i><i></i><i></i></span> Résumé IA en préparation…</p>':b?(b.err?`<p class="err" style="margin:0">Résumé IA indisponible : ${esc(b.err)}</p>`:`<div class="msg a">${md(b.txt)}<small>Résumé IA · ${esc(b.prov||'')} · ${hm(b.t)}</small></div>`):''}${busy?'':`<button type="button" id="bBrief" data-bv="${v}">${b&&!b.err?'Régénérer le résumé IA':'Résumé IA du jour'}</button>`}</div>`:'<p class="mut" style="font-size:13px;margin:8px 0 0">Ajoute une clé Gemini (Réglages) pour recevoir aussi un résumé IA chaque jour.</p>'}`}
+$('#brief').addEventListener('click',e=>{const b=e.target.closest('#bBrief');if(b)genBrief(b.dataset.bv)});
+setInterval(()=>{if(demo()||offline||!(store.keys.gem||store.keys.groq))return;
+  for(const [v,K] of [['s',store.list],['c',store.clist.map(ck)]]){if(briefBusy.s||briefBusy.c)return;const B0=store[bKey(v)];if(B0&&B0.date===today())continue;const n=K.length,k=K.filter(x=>D[x]&&D[x].an).length;if(n&&k>=n*.8){genBrief(v);return}}},10000);
 
 /* ---------- calendrier des résultats ---------- */
 function drawCal(){const el=$('#cal');if(!el)return;const L=store.list.filter(x=>{const a=D[x]&&D[x].an;return a&&a.dE!=null&&a.dE>=0&&a.dE<=14}).sort((a,b)=>D[a].an.ed<D[b].an.ed?-1:1),g={};
@@ -814,7 +828,7 @@ function calcRf(){const el=$('#rRes');if(!el)return;const ps=store.pos[sel],a=D[
 $('#det').addEventListener('input',e=>{if(e.target.id==='rN'||e.target.id==='rP')calcRf()});
 /* ---------- assistant IA ---------- */
 let aiCtx='all',aiBusy=false;store.chat=store.chat||[];
-const aiQs=c=>{const n=disp(c);return c==='all'?['Résume mon portefeuille','Quelle position renforcer en priorité ?','Quelles sont les meilleures opportunités ?','Quels sont les risques de mon portefeuille ?']:
+const aiQs=c=>{const n=disp(c);return c==='crypto'?['Résume mes cryptos','Quelle crypto renforcer en priorité ?','Que dit le sentiment du marché ?','Quels risques sur mes cryptos ?']:c==='all'?['Résume mon portefeuille','Quelle position renforcer en priorité ?','Quelles sont les meilleures opportunités ?','Quels sont les risques de mon portefeuille ?']:
   [store.pos[c]?`Dois-je renforcer ${n} ?`:`Est-ce un bon point d'entrée pour ${n} ?`,`Résume ${n} en 5 points`,`Quels sont les risques sur ${n} ?`,`Explique le score de ${n}`]};
 function ctxStock(x,cm){const d=D[x];if(!d)return`${disp(x)} : pas de données.`;const a=d.an,q=d.quote,ps=store.pos[x],o=plOf(x),rf=reinf(x),L=[],last=v=>v&&v[v.length-1];
   L.push(`### ${disp(x)}${d.cx?' (cryptomonnaie)':''} — ${(d.prof&&d.prof.name)||''}${d.prof&&d.prof.sector?' ('+d.prof.sector+')':''}`);
@@ -832,12 +846,14 @@ function ctxStock(x,cm){const d=D[x];if(!d)return`${disp(x)} : pas de données.`
   if(ps&&o)L.push(`POSITION DE L'UTILISATEUR : ${dec(ps.q)} actions, prix moyen ${usd(ps.p)}, valeur ${usd(o.v)}, résultat ${sgn(o.pl)} (${pct(o.plp)})${rf?`. Verdict renforcement de l'app : ${rf.t}`:''}`);else L.push("L'utilisateur n'a pas de position sur cette action.");
   if(!cm&&d.news&&d.news.length)L.push('Actualités récentes : '+d.news.slice(0,3).map(n=>`« ${n.h.slice(0,90)} » (${new Date(n.t*1000).toLocaleDateString('fr-BE')})`).join(' ; '));
   return L.join('\n')}
-function ctxAll(){const rows=store.list.map(x=>{const d=D[x]||{},a=d.an,q=d.quote,o=plOf(x),rf=reinf(x);
+function ctxCrypto(){const K=store.clist.map(ck),P=K.map(plOf).filter(Boolean),v=P.reduce((x,o)=>x+o.v,0),c=P.reduce((x,o)=>x+o.cost,0);
+  return`CRYPTOS DE L'UTILISATEUR (indice Fear & Greed ${FNG?FNG.v+' : '+fgLab(FNG.v):'—'}) :\n${K.map(x=>ctxStock(x,true)).join('\n\n')}\n\nPORTEFEUILLE CRYPTO : ${P.length?`${P.length} positions, valeur ${usd(v)}, résultat ${sgn(v-c)} (${pct(c?v/c-1:null)}), réalisé ${sgn(realOf(K))}`:'aucune position saisie'}`}
+function ctxAll(noC){const rows=store.list.map(x=>{const d=D[x]||{},a=d.an,q=d.quote,o=plOf(x),rf=reinf(x);
     return`- ${x} (${(d.prof&&d.prof.name)||''}) : cours ${q?usd(q.c):'—'}, jour ${pct(q&&q.pc?q.c/q.pc-1:null,2)}, score ${a?a.score:'—'}/100, potentiel analystes ${pct(a&&a.up)}, RSI ${a?fmt(a.r[a.r.length-1],0):'—'}${o?`, POSITION ${dec(store.pos[x].q)} actions à ${usd(store.pos[x].p)} → ${pct(o.plp)} (${sgn(o.pl)})`:''}${rf?`, renforcement : ${rf.t}`:''}${a&&a.dE!=null&&a.dE>=0&&a.dE<=10?`, résultats le ${frDate(a.ed)}`:''}`});
   const P=store.list.map(plOf).filter(Boolean),v=P.reduce((x,o)=>x+o.v,0),c=P.reduce((x,o)=>x+o.cost,0);
   const top=[...new Set([...store.list,...UNIV])].filter(x=>D[x]&&D[x].an).sort((x,y)=>D[y].an.score-D[x].an.score).slice(0,6).map(x=>`${x} ${D[x].an.score}/100${store.list.includes(x)?'':' (hors favoris)'}`);
   const crow=store.clist.map(ck).map(x=>{const d=D[x]||{},a=d.an,q=d.quote,o=plOf(x);return`- ${disp(x)} : cours ${q?usd(q.c):'—'}, 24 h ${pct(q&&q.pc?q.c/q.pc-1:null,2)}, score ${a?a.score:'—'}/100${o?`, POSITION ${dec(store.pos[x].q)} à ${usd(store.pos[x].p)} → ${pct(o.plp)}`:''}`});
-  return`FAVORIS DE L'UTILISATEUR :\n${rows.join('\n')}${crow.length?'\n\nCRYPTOS DE L\'UTILISATEUR (Fear & Greed '+(FNG?FNG.v:'—')+') :\n'+crow.join('\n'):''}\n\nPORTEFEUILLE : ${P.length?`${P.length} positions, valeur ${usd(v)}, coût ${usd(c)}, résultat ${sgn(v-c)} (${pct(c?v/c-1:null)})`:'aucune position saisie'}\n\nMEILLEURS SCORES ACTUELS (favoris + 40 grandes actions US) : ${top.join(', ')||'—'}`}
+  return`FAVORIS DE L'UTILISATEUR :\n${rows.join('\n')}${crow.length&&!noC?'\n\nCRYPTOS DE L\'UTILISATEUR (Fear & Greed '+(FNG?FNG.v:'—')+') :\n'+crow.join('\n'):''}\n\nPORTEFEUILLE : ${P.length?`${P.length} positions, valeur ${usd(v)}, coût ${usd(c)}, résultat ${sgn(v-c)} (${pct(c?v/c-1:null)})`:'aucune position saisie'}\n\nMEILLEURS SCORES ACTUELS (favoris + 40 grandes actions US) : ${top.join(', ')||'—'}`}
 function ctxMini(){const CX=store.clist.map(ck);const cxs=CX.length?' Cryptos : '+CX.map(x=>{const a=D[x]&&D[x].an,o=plOf(x);return`${disp(x)} ${a?a.score:'—'}/100${o?' (position '+pct(o.plp)+')':''}`}).join(', ')+'.':'';return ctxMini0()+cxs}
 function ctxMini0(){const P=store.list.map(plOf).filter(Boolean),v=P.reduce((x,o)=>x+o.v,0),c=P.reduce((x,o)=>x+o.cost,0);
   return`Favoris : ${store.list.map(x=>{const a=D[x]&&D[x].an,o=plOf(x);return`${x} ${a?a.score:'—'}/100${o?' (position '+pct(o.plp)+')':''}`}).join(', ')}. Portefeuille : ${P.length?`${usd(v)}, ${pct(c?v/c-1:null)}`:'aucune position'}.`}
@@ -845,7 +861,7 @@ const sysPrompt=(c,cm)=>`Tu es l'assistant de l'app « Radar boursier ». Répon
 Base-toi sur les DONNÉES ci-dessous et n'invente aucun chiffre. Pas d'ordre d'acheter ou de vendre : donne le pour, le contre et le niveau à surveiller. Si tu parles d'acheter, vendre ou renforcer, ajoute « Pas un conseil en investissement. »
 Date : ${new Date().toLocaleString('fr-BE')}. ${$('#mk').textContent}.
 DONNÉES :
-${c==='all'?(cm?ctxMini():ctxAll()):ctxStock(c,cm)+'\n'+ctxMini()}`;
+${c==='all'?(cm?ctxMini0():ctxAll(true)):c==='crypto'?ctxCrypto():ctxStock(c,cm)+'\n'+ctxMini()}`;
 const hcut=(n,len)=>{const h=store.chat.filter(m=>m.r!=='err').slice(-n).map(m=>({r:m.r,txt:m.txt.length>len?m.txt.slice(0,len)+'…':m.txt}));while(h.length&&h[0].r!=='user')h.shift();return h};
 let aiStep='',aiT0=0;
 async function fetchT(u,o,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(u,{...o,signal:c.signal})}catch(e){if(c.signal.aborted)throw new Error('délai dépassé');if(!navigator.onLine){net(false);throw new Error('hors connexion')}throw new Error('connexion impossible')}finally{clearTimeout(t)}}
@@ -907,8 +923,8 @@ function md(t){let h='',ul=false;for(let l of esc(t).split('\n')){l=l.replace(/\
   const li=l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/),hd=l.match(/^\s*#{1,4}\s+(.*)/);
   if(li){if(!ul){h+='<ul>';ul=true}h+=`<li>${li[1]}</li>`;continue}if(ul){h+='</ul>';ul=false}
   if(hd)h+=`<h4>${hd[1]}</h4>`;else if(l.trim())h+=`<p>${l}</p>`}if(ul)h+='</ul>';return h}
-function drawAI(){const C=$('#aiC'),opts=['all',...store.list,...store.clist.map(ck)];if(aiCtx!=='all'&&!opts.includes(aiCtx))opts.push(aiCtx);
-  C.innerHTML=opts.map(x=>`<option value="${esc(x)}">${x==='all'?'Tout mon portefeuille':esc(disp(x))+((D[x]&&D[x].prof&&D[x].prof.name)?' · '+esc(D[x].prof.name):'')}</option>`).join('');C.value=aiCtx;
+function drawAI(){const C=$('#aiC'),opts=['all',...store.list,'crypto',...store.clist.map(ck)];if(aiCtx!=='all'&&!opts.includes(aiCtx))opts.push(aiCtx);
+  C.innerHTML=opts.map(x=>`<option value="${esc(x)}">${x==='all'?'Mes actions (tout le portefeuille)':x==='crypto'?'Mes cryptos (tout le portefeuille crypto)':esc(disp(x))+((D[x]&&D[x].prof&&D[x].prof.name)?' · '+esc(D[x].prof.name):'')}</option>`).join('');C.value=aiCtx;
   const M=$('#aiM'),noKey=!store.keys.gem&&!store.keys.groq;
   M.innerHTML=(store.chat.length?store.chat.map(m=>m.r==='user'?`<div class="msg u">${esc(m.txt)}</div>`:m.r==='err'?`<div class="msg e">${esc(m.txt)}</div>`:`<div class="msg a">${md(m.txt)}<small>${esc(m.prov||'')} · ${hm(m.t)}${m.ctx&&m.ctx!=='all'?' · '+esc(m.ctx):''}</small></div>`).join(''):
     `<div class="welcome">${'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".7"/></svg>'}<b style="color:var(--ink)">Pose une question sur tes actions</b><span>L'assistant reçoit les données de l'app : cours, indicateurs, score, objectifs des analystes, actualités et tes positions.</span>${noKey?'<span style="color:var(--warn)">Ajoute d\'abord une clé gratuite Gemini dans Réglages > Sources.</span>':''}<small>Réponses générées par une IA : elles peuvent contenir des erreurs et ne sont pas des conseils en investissement.</small></div>`)
@@ -926,7 +942,7 @@ async function sendAI(txt){txt=String(txt||'').trim();if(!txt||aiBusy)return;
   clearInterval(tick);store.chat=store.chat.slice(-40);aiBusy=false;save();drawAI()}
 {const bt=$('#bTop');let tk=false;addEventListener('scroll',()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{bt.classList.toggle('on',scrollY>500);tk=false})},{passive:true});
   bt.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))}
-$('#bAI').addEventListener('click',()=>openAI(sel&&D[sel]&&D[sel].an&&document.querySelector('#det .askai')&&innerWidth>860?sel:'all'));
+$('#bAI').addEventListener('click',()=>openAI(sel&&D[sel]&&D[sel].an&&document.querySelector('#det .askai')&&innerWidth>860?sel:(store.set.view==='c'?'crypto':'all')));
 $('#aiX').addEventListener('click',closeAI);$('#ai').addEventListener('click',e=>{if(e.target.id==='ai')closeAI()});
 $('#ai').addEventListener('keydown',e=>{if(e.key==='Escape')closeAI()});
 $('#aiC').addEventListener('change',e=>{aiCtx=e.target.value;drawAI()});
