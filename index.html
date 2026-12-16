@@ -766,7 +766,7 @@ async function askGemini(c,H){let last='';const wait=ms=>new Promise(r=>setTimeo
   let ms;try{ms=await listModels('gem')}catch(e){if(/clé refusée|hors connexion/.test(e.message))throw e;ms=[]}if(!ms.length)ms=['gemini-flash-latest','gemini-2.5-flash','gemini-2.5-flash-lite'];
   const sys=sysPrompt(c,false),hist=H||hcut(4,500);
   for(const m of ms.slice(0,3)){let noThink=false;for(let tr=0;tr<3;tr++){let r;aiStep=`Gemini (${m})`+(tr?' · nouvel essai':'');
-    const gc={temperature:.3,maxOutputTokens:1200,...(noThink?{}:think(m))};
+    const gc={temperature:.3,maxOutputTokens:2500,...(noThink?{}:think(m))};
     try{r=await fetchT(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${E(store.keys.gem)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(h=>({role:h.r==='user'?'user':'model',parts:[{text:h.txt}]})),generationConfig:gc})},35000)}
     catch(e){if(/hors connexion/.test(e.message))throw e;throw new Error(e.message==='délai dépassé'?'trop lent à répondre':e.message)}
     const j=await r.json().catch(()=>({})),em=(j.error&&j.error.message)||'';
@@ -775,18 +775,27 @@ async function askGemini(c,H){let last='';const wait=ms=>new Promise(r=>setTimeo
     if(r.status>=500){last='serveurs surchargés';if(tr===0){await wait(1500);continue}break}
     if(r.status===429){last='quota gratuit atteint';break}
     if(!r.ok)throw new Error(errMsg(r,j,'Gemini'));
-    const t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.thought?'':(p.text||'')).join('').trim();if(!t){last='réponse vide';break}return{t,prov:'Gemini · '+m}}}
+    const gtxt=jj=>((jj.candidates&&jj.candidates[0]&&jj.candidates[0].content&&jj.candidates[0].content.parts)||[]).map(p=>p.thought?'':(p.text||'')).join('').trim();
+    let t=gtxt(j);if(!t){last='réponse vide';break}
+    if(j.candidates[0].finishReason==='MAX_TOKENS'){aiStep='Gemini · suite de la réponse';try{const r2=await fetchT(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${E(store.keys.gem)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[...hist.map(h=>({role:h.r==='user'?'user':'model',parts:[{text:h.txt}]})),{role:'model',parts:[{text:t}]},{role:'user',parts:[{text:"Ta réponse a été coupée. Continue exactement là où tu t'es arrêté, sans répéter, et termine par la ligne « En bref : … »."}]}],generationConfig:gc})},35000);
+      const j2=await r2.json().catch(()=>({})),t2=r2.ok?gtxt(j2):'';if(t2)t=joinCut(t,t2)}catch(e){}}
+    return{t,prov:'Gemini · '+m}}}
   if(/modèle indisponible/.test(last)&&store.aiModels)delete store.aiModels.gem;throw new Error(last||'indisponible')}
+const gqBody=(m,mt,messages)=>({model:m,temperature:.3,max_tokens:mt,messages,...(/gpt-oss/.test(m)?{reasoning_effort:'low'}:{})});
+const joinCut=(a,b)=>{a=a.replace(/\s+$/,'');return a+(/[\s\n]$/.test(a)||/^[\s\n,.;:!?)]/.test(b)?'':(/[.!?:]$/.test(a)?'\n':' '))+b};
 async function askGroq(c,H){let last='',ms;try{ms=await listModels('groq')}catch(e){if(/clé refusée|hors connexion/.test(e.message))throw e;ms=[]}if(!ms.length)ms=['llama-3.3-70b-versatile','llama-3.1-8b-instant'];
-  const modes=[[false,4,500,900],[true,2,300,700],[true,1,300,500]];
+  const modes=[[false,4,500,2500],[true,2,300,1800],[true,1,300,1200]];
   for(const m of ms){for(const [cm,n,len,mt] of modes){let r;aiStep=`Groq (${m.replace(/^.*\//,'')})`+(cm?' · version courte':'');
-    try{r=await fetchT('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+store.keys.groq},body:JSON.stringify({model:m,temperature:.3,max_tokens:mt,messages:[{role:'system',content:sysPrompt(c,cm)},...(H||hcut(n,len)).map(h=>({role:h.r==='user'?'user':'assistant',content:h.txt}))]})},30000)}
+    try{r=await fetchT('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+store.keys.groq},body:JSON.stringify(gqBody(m,mt,[{role:'system',content:sysPrompt(c,cm)},...(H||hcut(n,len)).map(h=>({role:h.r==='user'?'user':'assistant',content:h.txt}))]))},45000)}
     catch(e){if(/hors connexion/.test(e.message))throw e;last=e.message==='délai dépassé'?'trop lent à répondre':e.message;break}
     const j=await r.json().catch(()=>({})),em=(j.error&&j.error.message)||'';
     if(r.status===413||(r.status===400&&/too large|context|tokens/i.test(em))||(r.status===429&&/tokens per minute|TPM|too large/i.test(em))){last='question trop longue pour l\'offre gratuite';continue}
     if(r.status===404||r.status>=500||(r.status===400&&/model/i.test(em))){last=r.status>=500?'serveurs surchargés':'modèle indisponible ('+m+')';break}
     if(r.status===429){last='quota gratuit atteint';break}if(!r.ok)throw new Error(errMsg(r,j,'Groq'));
-    const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||'').trim();if(!t){last='réponse vide';break}return{t,prov:'Groq · '+m.replace(/^.*\//,'')}}}
+    let t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||'').trim();if(!t){last='réponse vide';break}
+    if(j.choices[0].finish_reason==='length'){aiStep='Groq · suite de la réponse';try{const msgs=[{role:'system',content:sysPrompt(c,true)},...(H||hcut(n,len)).map(h=>({role:h.r==='user'?'user':'assistant',content:h.txt})),{role:'assistant',content:t},{role:'user',content:"Ta réponse a été coupée. Continue exactement là où tu t'es arrêté, sans répéter, et termine par la ligne « En bref : … »."}];
+      const r2=await fetchT('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+store.keys.groq},body:JSON.stringify(gqBody(m,1200,msgs))},45000),j2=await r2.json().catch(()=>({})),t2=(j2.choices&&j2.choices[0]&&j2.choices[0].message&&j2.choices[0].message.content||'').trim();if(r2.ok&&t2)t=joinCut(t,t2)}catch(e){}}
+    return{t,prov:'Groq · '+m.replace(/^.*\//,'')}}}
   if(/modèle indisponible/.test(last)&&store.aiModels)delete store.aiModels.groq;throw new Error(last||'modèle indisponible')}
 async function testKey(k){const v=$(k==='gem'?'#kGem':'#kGroq').value.trim(),out=$(k==='gem'?'#tGem':'#tGroq');if(!v){out.textContent='Colle d\'abord la clé.';out.className='tk ko';return}out.textContent='Test en cours…';out.className='tk';
   try{const r=k==='gem'?await fetchT(`https://generativelanguage.googleapis.com/v1beta/models?key=${E(v)}`,{},15000):await fetchT('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+v}},15000);const j=await r.json().catch(()=>({}));
