@@ -67,6 +67,27 @@ aside form{display:flex;gap:8px;margin-bottom:12px}aside form button{background:
 .tp{display:grid;grid-template-columns:24px minmax(0,1fr) 52px;gap:8px;align-items:center;text-align:left;width:100%;padding:8px 10px;background:var(--bg);border:0;border-radius:12px}
 .tp .rk{font-weight:700;color:var(--acc);font-size:18px}.tp b{display:block}.tp small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #top3 p{margin:2px 0;font-size:13px}
+.sec{font-size:24px;margin:6px 0 10px}
+#brief,#cal{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+#brief{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 14%,var(--card)),var(--card))}
+.bh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-bottom:6px}.bh h3{font-size:22px}.bh span{font-size:13px}
+.bf{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}.bf li{padding-left:16px;position:relative}.bf li::before{content:"";position:absolute;left:2px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--acc)}.bf li.up::before{background:var(--up)}
+.bai{margin-top:10px;display:grid;gap:8px}.bai .msg{max-width:none;background:var(--bg)}.bai button{justify-self:start;min-height:38px;font-size:14px}
+#cal h3{font-size:22px}#cal p{margin:2px 0 8px;font-size:13px}.cd{display:grid;gap:4px;margin-top:8px}.cd>b{font-size:13px;color:var(--mut);text-transform:capitalize}
+.ce{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;width:100%;padding:8px 12px;background:var(--bg);border:0;border-radius:12px;min-height:44px}.ce small{color:var(--mut);font-size:12px}
+#cal{margin-top:12px}
+.ii{min-height:0;width:20px;height:20px;padding:0;border-radius:50%;font:700 12px/1 Inter,system-ui,sans-serif;display:inline-grid;place-items:center;background:var(--line);color:var(--mut);border:0;vertical-align:2px;margin-left:5px;position:relative;font-style:italic}
+.ii::after{content:"";position:absolute;inset:-12px}
+#tip{position:fixed;z-index:40;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.35)}#tip b{display:block;margin-bottom:4px}#tip p{margin:0}
+.dtb{position:sticky;top:env(safe-area-inset-top);z-index:6;display:flex;gap:4px;overflow-x:auto;background:var(--card);padding:4px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.dtb button{flex:1 1 auto;white-space:nowrap;border:0;background:transparent;min-height:40px;border-radius:10px;font-weight:600;font-size:14px;color:var(--mut);padding:0 12px}
+@media(max-width:420px){.dtb{gap:2px;padding:3px}.dtb button{padding:0 7px;font-size:13.5px}}
+.dtb button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.kf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:700px){.kf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kf div{background:var(--card);border-radius:14px;padding:12px 14px}.kf span{display:block;font-size:13px;color:var(--mut)}.kf b{font-size:18px;font-variant-numeric:tabular-nums}
+.rfb{display:grid;gap:2px;text-align:left;width:100%;padding:12px 16px;border-radius:14px;background:var(--card);border:0;border-left:5px solid var(--mut)}.rfb.g{border-color:var(--up)}.rfb.o{border-color:var(--warn)}.rfb.r{border-color:var(--dn)}.rfb span{font-size:13px;color:var(--mut)}
+.card{background:var(--card);border-radius:16px;padding:16px}.card table td{border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+.card .sigs li{background:var(--bg)}
 #pf{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:12px;display:none}
 #pf b{font-size:24px;display:block;font-variant-numeric:tabular-nums}#pf span{font-size:14px}
 .tools{display:flex;gap:8px;align-items:center;margin-bottom:10px;font-size:14px}.tools select{flex:1}
@@ -89,11 +110,14 @@ aside form{display:flex;gap:8px;margin-bottom:12px}aside form button{background:
 <div id="off" role="status"></div>
 <div id="demo">Données de démonstration : ajoute tes clés gratuites Finnhub et Twelve Data dans « Réglages » pour voir les vrais cours.</div>
 <aside>
-  <div id="top3"></div>
+  <div id="brief"></div>
   <div id="pf"></div>
+  <h3 class="sec">Mes favoris</h3>
   <form id="fAdd"><input id="iAdd" placeholder="Ticker ou nom (ex. ORCL, Oracle)" aria-label="Ticker ou nom à ajouter" maxlength="30" autocomplete="off"><button type="submit">Ajouter</button></form>
   <div class="tools"><label for="sSort" class="mut">Trier par</label><select id="sSort"><option value="score">Score d'opportunité</option><option value="chg">Variation du jour</option><option value="up">Potentiel analystes</option><option value="pl">Mes gains</option><option value="name">Ticker</option></select></div>
   <div id="list"></div>
+  <div id="cal"></div>
+  <div id="top3"></div>
 </aside>
 
 <style>
@@ -187,6 +211,9 @@ footer{max-width:1240px;margin:auto;padding:8px 16px calc(96px + env(safe-area-i
 .foot .pri{width:100%;background:var(--acc);color:var(--on);border:0;font-weight:600;min-height:50px;border-radius:14px;font-size:17px}
 .fab{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:15;background:var(--acc);color:var(--on);border:0;border-radius:28px;min-height:54px;padding:0 20px 0 16px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.35)}.fab svg{width:22px;height:22px}
 @media(max-width:600px){.fab{width:56px;height:56px;padding:0;justify-content:center;border-radius:50%}.fab span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+.totop{position:fixed;right:calc(22px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));z-index:15;width:44px;min-height:44px;padding:0;border-radius:50%;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.3);display:grid;place-items:center;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .2s,transform .2s}
+.totop.on{opacity:1;transform:none;pointer-events:auto}.totop svg{width:20px;height:20px}
+@media(min-width:601px){.totop{right:calc(28px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom))}}
 #ai{position:fixed;inset:0;z-index:31;background:rgba(5,6,20,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center}#ai.open{display:flex}@media(min-width:700px){#ai{align-items:center;padding:24px}}
 .aiw{background:var(--bg);width:100%;max-width:660px;height:94dvh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden}@media(min-width:700px){.aiw{border-radius:22px;height:min(880px,92dvh)}}
 .aibar{display:flex;gap:8px;align-items:center;padding:4px 20px 12px;border-bottom:1px solid var(--line)}.aibar select{flex:1}.aibar button{min-height:40px;font-size:14px;padding:0 12px;background:var(--card);border:0}
@@ -243,6 +270,7 @@ Sources : cours en temps réel, consensus des analystes, actualités et dates de
   <div class="foot"><button type="submit" class="pri">Enregistrer</button></div>
 </form>
 </div>
+<button type="button" id="bTop" class="totop" aria-label="Retour en haut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></button>
 <button type="button" id="bAI" class="fab" aria-label="Ouvrir l'assistant IA"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".7"/></svg><span>Assistant</span></button>
 <div id="ai" role="dialog" aria-modal="true" aria-labelledby="aiT"><div class="aiw">
   <div class="sh"><h3 id="aiT">Assistant IA</h3><button type="button" id="aiX" class="ix" aria-label="Fermer l'assistant">✕</button></div>
@@ -251,6 +279,7 @@ Sources : cours en temps réel, consensus des analystes, actualités et dates de
   <div id="aiS" class="ais"></div>
   <form id="aiF" class="aif"><textarea id="aiIn" rows="1" placeholder="Pose ta question…" aria-label="Ta question"></textarea><button type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 20.5l18-8.5L3 3.5l2.5 8.5zm2.5-8.5h9"/><path d="M5.5 12h9" stroke="currentColor" stroke-width="2"/></svg></button></form>
 </div></div>
+<div id="tip" role="tooltip" hidden></div>
 <div id="toast" aria-live="assertive"></div>
 
 <script id="cfg" type="application/json">{}</script>
@@ -362,7 +391,7 @@ function connectWS(){
 }
 const sub=s=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'subscribe',symbol:s}))};
 const unsub=s=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'unsubscribe',symbol:s}))};
-setInterval(()=>{if(!dirty.size)return;const ch=[...dirty];dirty.clear();ch.forEach(analyse);drawList(ch);drawPf();if(ch.includes(sel))drawDetail(true);status()},1000);
+setInterval(()=>{if(!dirty.size)return;const ch=[...dirty];dirty.clear();ch.forEach(analyse);drawList(ch);drawPf();drawBrief();if(ch.includes(sel))drawDetail(true);status()},1000);
 setInterval(()=>{if(demo()){for(const s of store.list){const d=D[s];if(d&&d.quote&&Math.random()<.5){d.quote.c*=1+(Math.random()-.5)*.003;dirty.add(s)}}lastTick=Date.now()}},2500);
 let timer=null;function schedule(){clearInterval(timer);const n=+store.set.every;if(n>0)timer=setInterval(()=>{if(!demo())loadAll(false)},n*60e3);status()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||demo())return;if(!ws||ws.readyState>1)connectWS();const n=+store.set.every||5;if(Date.now()-lastRef>Math.min(n,5)*60e3)loadAll(false)});
@@ -403,7 +432,7 @@ function analyse(s){const d=D[s];if(!d)return;const cs=series(d);if(!cs||cs.leng
   const fcChg=Math.exp(bE*H)-1;
   const rec=d.rec||(d.ov&&d.ov.sb!=null&&{sb:d.ov.sb,b:d.ov.b,h:d.ov.h,s:d.ov.s,ss:d.ov.ss}),tot=rec?rec.sb+rec.b+rec.h+rec.s+rec.ss:0,buyR=tot?(rec.sb+rec.b)/tot:null;
   const tgt=(d.tg&&d.tg.target)||(d.ov&&d.ov.target)||null,up=tgt?tgt/p-1:null;
-  const stop=A14?Math.max(p-2*A14,0):null,rr=tgt&&stop&&p>stop?(tgt-p)/(p-stop):null,entryLo=Math.max(sup,s50[i]!=null&&p>s50[i]?s50[i]:sup),entryHi=entryLo+(A14||0);
+  const entryLo=Math.max(sup,s50[i]!=null&&p>s50[i]?s50[i]:sup),entryHi=Math.min(entryLo+(A14||0),Math.max(p,entryLo)),stop=A14?Math.max(Math.min(p-2*A14,entryLo-.5*A14),0):null,rr=tgt&&stop&&p>stop?Math.max(0,(tgt-p)/(p-stop)):null;
   const ed=d.earn&&d.earn.date,dE=daysTo(ed);
   const S=[],v50=s50[i],v200=s200[i],R=r[i],Hh=hist[i],Hp=hist[i-1];let T=0,M=0,A=0,F=0;
   if(v200!=null){
@@ -482,54 +511,130 @@ function drawList(flash){
   $('#list').innerHTML=L.map(s=>{const d=D[s]||{},q=d.quote,ch=q&&q.pc?q.c/q.pc-1:null,sc=d.an?d.an.score:null,kk=sc==null?'':sc>=70?'g':sc>=50?'o':'',o=plOf(s),dE=d.an?d.an.dE:null,al=store.alerts[s];
     const sub=d.loading&&!d.an?'chargement…':d.err&&!d.an?'erreur':o?`<span class="${cls(o.pl)}">${pct(o.plp)}</span> sur ma position`:esc((d.prof&&d.prof.name)||(d.ov&&d.ov.name)||'');
     return`<button type="button" class="row${flash&&flash.includes(s)?' flash':''}" data-s="${esc(s)}" aria-current="${s===sel}"><span><b>${esc(s)}${dE!=null&&dE>=0&&dE<=7?`<span class="tag e">résultats ${dE===0?'auj.':'J-'+dE}</span>`:''}${(()=>{const r=reinf(s);return r&&r.v==='g'?'<span class="tag g">renforcer</span>':''})()}${al&&(al.above||al.below)?'<span class="tag a">alerte</span>':''}</b><small>${sub}</small></span>${spk(d.an)}<span class="px">${q?usd(q.c):'—'}<small class="${cls(ch)}">${pct(ch,2)}</small></span><span class="pill ${kk}" title="Score d'opportunité">${sc??'…'}</span></button>`}).join('')}
-function draw(){drawTop();drawPf();drawList();drawDetail();status()}
+function draw(){drawBrief();drawTop();drawPf();drawList();drawCal();drawDetail();status()}
 
 let detPending=false;
 $('#det').addEventListener('focusout',()=>setTimeout(()=>{const ae=document.activeElement,el=$('#det');if(detPending&&!(ae&&el.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))drawDetail()},300));
+const GT={score:"Score d'opportunité",tendance:'Tendance',elan:'Élan',analystes:'Analystes',projection:'Projection à 1 mois',rsi:'RSI',macd:'MACD',mm:'Moyennes mobiles 50 et 200 jours',boll:'Bandes de Bollinger',sr:'Support et résistance',h52:'Plus bas et plus haut sur 52 semaines',atr:'ATR',vol:'Volatilité annualisée',zone:"Zone d'achat indicative",stop:'Stop indicatif',rr:'Rapport gain/risque',tgt:'Objectif de cours',pot:'Potentiel',cons:'Consensus des analystes',per:'PER',div:'Rendement du dividende',beta:'Bêta',earn:'Résultats trimestriels',renf:'Renforcer ma position'};
+const GL={score:"Note de 0 à 100 calculée par l'app : tendance (30 points), élan (25), analystes (30) et projection (15). À partir de 70 : opportunité intéressante. De 50 à 69 : à surveiller.",
+tendance:"Direction de fond du cours, d'après les moyennes 50 et 200 jours. Un cours au-dessus de ses moyennes indique une tendance haussière.",
+elan:"Force du mouvement récent, mesurée avec le RSI et le MACD.",
+analystes:"Avis des analystes : potentiel jusqu'à leur objectif de cours et part des recommandations d'achat.",
+projection:"Prolongement statistique de la tendance des 90 derniers jours sur un mois, pondéré par sa régularité. Ce n'est pas une prévision certaine : la zone donne la fourchette probable.",
+rsi:"Indice de 0 à 100 qui mesure si l'action a beaucoup monté ou baissé récemment. Sous 30 : survendue, un rebond est possible. Au-dessus de 70 : surachetée, risque de repli.",
+macd:"Compare deux moyennes du cours pour mesurer l'élan. Barres vertes qui grandissent : la hausse s'accélère. Barres rouges : la baisse domine.",
+mm:"Prix moyen des 50 ou 200 derniers jours. La 200 jours montre la tendance de fond. Quand la 50 jours passe au-dessus de la 200 jours, c'est un signal haussier (« golden cross »).",
+boll:"Zone dans laquelle le cours évolue habituellement. Sortir par le bas signale un excès de baisse ; par le haut, un excès de hausse.",
+sr:"Support : niveau où le cours a récemment arrêté de baisser. Résistance : niveau où il a arrêté de monter. Calculés sur les 60 derniers jours.",
+h52:"Plus bas et plus haut atteints sur les 12 derniers mois.",
+atr:"Mouvement moyen du cours en une journée, en dollars, sur 14 jours. Il sert à placer un stop raisonnable.",
+vol:"Ampleur habituelle des variations sur un an. Environ 20 % : action calme. 50 % ou plus : action très agitée.",
+zone:"Prix où acheter limite le risque : entre le support (ou la moyenne 50 jours) et ce niveau plus un ATR. Indication de l'app, pas un ordre.",
+stop:"Niveau où l'on considère que le scénario haussier a échoué : environ 2 ATR sous le cours, sous la zone d'achat. Passer en dessous invite à couper la perte.",
+rr:"Gain possible jusqu'à l'objectif des analystes, divisé par la perte possible jusqu'au stop. Au-dessus de 2 : favorable. Sous 1 : défavorable.",
+tgt:"Prix moyen que les analystes visent pour l'action, en général à 12 mois.",
+pot:"Écart en % entre le cours actuel et l'objectif moyen des analystes.",
+cons:"Répartition des recommandations des analystes, d'achat fort à vente forte, pour le dernier mois.",
+per:"Prix de l'action divisé par le bénéfice annuel par action. Plus il est élevé, plus le marché paie cher les bénéfices futurs.",
+div:"Dividendes versés sur un an, en % du cours.",
+beta:"Sensibilité de l'action aux mouvements du marché. 1 : elle bouge comme le marché. 1,5 : 50 % plus fort. Sous 1 : plus calme.",
+earn:"Date de publication des prochains résultats trimestriels. Le cours bouge souvent fortement autour de cette date.",
+renf:"Analyse de l'app pour savoir si c'est un bon moment pour ajouter des actions à ta position : tendance, élan, analystes et résultats à venir."};
+const ii=k=>`<button type="button" class="ii" data-i="${k}" aria-label="Explication : ${esc(GT[k])}">i</button>`;
+function showTip(b){const k=b.dataset.i,t=$('#tip');t.innerHTML=`<b>${esc(GT[k])}</b><p>${esc(GL[k])}</p>`;t.hidden=false;const r=b.getBoundingClientRect(),w=Math.min(320,innerWidth-24);t.style.width=w+'px';
+  const x=Math.max(12,Math.min(r.left+r.width/2-w/2,innerWidth-w-12));t.style.left=x+'px';let y=r.bottom+8;const h=t.offsetHeight;if(y+h>innerHeight-12)y=Math.max(12,r.top-h-8);t.style.top=y+'px'}
+document.addEventListener('click',e=>{const b=e.target.closest('.ii');if(b){e.preventDefault();e.stopPropagation();const t=$('#tip');if(!t.hidden&&t.dataset.k===b.dataset.i){t.hidden=true;return}t.dataset.k=b.dataset.i;showTip(b);return}if(!e.target.closest('#tip'))$('#tip').hidden=true},true);
+addEventListener('scroll',()=>{const t=$('#tip');if(t&&!t.hidden)t.hidden=true},{passive:true});
+
+/* ---------- briefing du jour ---------- */
+const frDay=x=>new Date(x+'T12:00:00').toLocaleDateString('fr-BE',{weekday:'short',day:'numeric',month:'short'});
+function topCand(){const R=store.scanRes||{};return UNIV.filter(x=>!store.list.includes(x)).map(x=>{const d=D[x],a=d&&d.an;if(a)return{s:x,sc:a.score,u:a.up,n:(d.prof&&d.prof.name)||''};const r=R[x];return r?{s:x,sc:r.s,u:r.u,n:r.n}:null}).filter(Boolean).sort((a,b)=>b.sc-a.sc)}
+function briefFacts(){const F=[],L=store.list.filter(x=>D[x]&&D[x].an),B=x=>`<b>${esc(x)}</b>`;
+  const P=store.list.map(plOf).filter(Boolean);if(P.length){const v=P.reduce((t,o)=>t+o.v,0),c=P.reduce((t,o)=>t+o.cost,0),dy=P.reduce((t,o)=>t+(o.day||0),0);F.push(['',`Portefeuille ${usd(v)} : <span class="${cls(dy)}">${sgn(dy)} aujourd'hui</span>, <span class="${cls(v-c)}">${pct(c?v/c-1:null)} au total</span>`])}
+  const ch=L.map(x=>[x,D[x].quote&&D[x].quote.pc?D[x].quote.c/D[x].quote.pc-1:null]).filter(z=>z[1]!=null).sort((a,b)=>b[1]-a[1]);
+  if(ch.length>1)F.push(['',`Plus forte hausse : ${B(ch[0][0])} <span class="${cls(ch[0][1])}">${pct(ch[0][1],2)}</span> · plus forte baisse : ${B(ch[ch.length-1][0])} <span class="${cls(ch[ch.length-1][1])}">${pct(ch[ch.length-1][1],2)}</span>`]);
+  const E=L.filter(x=>{const a=D[x].an;return a.dE!=null&&a.dE>=0&&a.dE<=7}).sort((a,b)=>D[a].an.dE-D[b].an.dE);
+  if(E.length)F.push(['',`Résultats cette semaine : ${E.map(x=>`${B(x)} (${D[x].an.dE===0?"aujourd'hui":D[x].an.dE===1?'demain':frDay(D[x].an.ed)})`).join(', ')}`]);
+  const R=store.list.filter(x=>{const r=reinf(x);return r&&r.v==='g'});if(R.length)F.push(['up',`Bon moment pour renforcer : ${R.map(B).join(', ')}`]);
+  const A=store.list.filter(x=>{const al=store.alerts[x],q=D[x]&&D[x].quote;return al&&q&&((al.above&&q.c<al.above&&q.c>=al.above*.97)||(al.below&&q.c>al.below&&q.c<=al.below*1.03))});
+  if(A.length)F.push(['',`Alertes de prix proches (moins de 3 %) : ${A.map(B).join(', ')}`]);
+  const G=L.filter(x=>D[x].an.score>=70);if(G.length)F.push(['up',`Opportunités dans tes favoris : ${G.map(x=>`${B(x)} ${D[x].an.score}`).join(', ')}`]);
+  const T=topCand().filter(x=>x.sc>=60).slice(0,3);if(T.length)F.push(['up',`Hors favoris : ${T.map(x=>`${B(x.s)} ${x.sc}`).join(', ')}`]);
+  return F}
+let briefBusy=false;
+async function genBrief(){if(briefBusy)return;briefBusy=true;drawBrief();
+  try{const r=await askAI('all',[{r:'user',txt:"Fais mon briefing boursier du jour en 5 puces maximum : ce qui a bougé dans mes positions et favoris, les résultats à venir, les positions à renforcer ou à surveiller, et les opportunités. Termine par « En bref : … »."}]);store.brief={date:today(),txt:r.t,prov:r.prov,t:Date.now()}}
+  catch(e){store.brief={date:today(),err:e.message,t:Date.now()}}briefBusy=false;save();drawBrief()}
+function drawBrief(){const el=$('#brief');if(!el)return;const F=briefFacts(),b=store.brief&&store.brief.date===today()?store.brief:null,hasAI=store.keys.gem||store.keys.groq;
+  el.innerHTML=`<div class="bh"><h3>Briefing du jour</h3><span class="mut">${new Date().toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long'})}</span></div>
+  ${F.length?`<ul class="bf">${F.map(([c,t])=>`<li class="${c}">${t}</li>`).join('')}</ul>`:'<p class="mut" style="margin:0">Les données se chargent…</p>'}
+  ${hasAI?`<div class="bai">${briefBusy?'<p class="mut" style="margin:0"><span class="dots"><i></i><i></i><i></i></span> Résumé IA en préparation…</p>':b?(b.err?`<p class="err" style="margin:0">Résumé IA indisponible : ${esc(b.err)}</p>`:`<div class="msg a">${md(b.txt)}<small>Résumé IA · ${esc(b.prov||'')} · ${hm(b.t)}</small></div>`):''}${briefBusy?'':`<button type="button" id="bBrief">${b&&!b.err?'Régénérer le résumé IA':'Résumé IA du jour'}</button>`}</div>`:'<p class="mut" style="font-size:13px;margin:8px 0 0">Ajoute une clé Gemini (Réglages) pour recevoir aussi un résumé IA chaque jour.</p>'}`}
+$('#brief').addEventListener('click',e=>{if(e.target.closest('#bBrief'))genBrief()});
+setInterval(()=>{if(demo()||offline||briefBusy||!(store.keys.gem||store.keys.groq))return;if(store.brief&&store.brief.date===today())return;const n=store.list.length,k=store.list.filter(x=>D[x]&&D[x].an).length;if(n&&k>=n*.8)genBrief()},10000);
+
+/* ---------- calendrier des résultats ---------- */
+function drawCal(){const el=$('#cal');if(!el)return;const L=store.list.filter(x=>{const a=D[x]&&D[x].an;return a&&a.dE!=null&&a.dE>=0&&a.dE<=14}).sort((a,b)=>D[a].an.ed<D[b].an.ed?-1:1),g={};
+  L.forEach(x=>{(g[D[x].an.ed]=g[D[x].an.ed]||[]).push(x)});
+  el.innerHTML=`<h3>Résultats à venir${ii('earn')}</h3><p class="mut">Tes favoris, sur les 14 prochains jours</p>${L.length?Object.keys(g).map(dt=>{const n=daysTo(dt);return`<div class="cd"><b>${n===0?"Aujourd'hui":n===1?'Demain':frDay(dt)}</b>${g[dt].map(x=>{const d=D[x],hr=d.earn&&d.earn.hour;return`<button type="button" class="ce" data-top="${esc(x)}"><span><b>${esc(x)}</b> <small>${esc((d.prof&&d.prof.name)||'')}</small></span><small>${hr==='bmo'?'avant ouverture':hr==='amc'?'après clôture':''}${store.pos[x]?' · ma position':''}</small></button>`}).join('')}</div>`}).join(''):'<p class="mut">Aucun résultat prévu dans les 14 prochains jours pour tes favoris.</p>'}`}
+$('#cal').addEventListener('click',e=>{const b=e.target.closest('[data-top]');if(!b)return;sel=b.dataset.top;drawList();drawDetail();$('#det').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+
+/* ---------- fiche d'une action (onglets) ---------- */
+const row=(l,k,v,c='')=>`<tr><td>${l}${k?ii(k):''}</td><td class="${c}">${v}</td></tr>`;
 function drawDetail(live){const el=$('#det');if(!sel||!D[sel]){el.innerHTML='<p class="mut">Ajoute une action à tes favoris pour commencer.</p>';return}
   if(live&&scrub)return;{const ae=document.activeElement;if(ae&&el.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)){detPending=true;return}}detPending=false;
   const d=D[sel],a=d.an,q=d.quote,ch=q&&q.pc?q.c/q.pc-1:null;
   let h=`<div class="top"><h2>${esc(sel)}</h2><span class="big">${q?usd(q.c):'—'}</span><span class="${cls(ch)} chg" style="font-weight:600">${q&&q.pc?sgn(q.c-q.pc)+' ('+pct(ch,2)+')':''}</span><span class="nm">${esc([(d.prof&&d.prof.name)||(d.ov&&d.ov.name),(d.prof&&d.prof.sector)||(d.ov&&d.ov.sector)].filter(x=>x&&x!=='—').join(' · '))}</span></div>`;
   if(d.err)h+=`<p class="err">${esc(d.err)}</p>`;
-  if(!a){el.innerHTML=h+`<p class="mut">${d.loading?'Chargement de l\'historique… (Twelve Data gratuit : 8 actions par minute)':'Historique indisponible pour ce ticker.'}</p><button type="button" class="rm" data-rm="${esc(sel)}">Retirer de mes favoris</button>`;return}
-  const [k,vt,vs]=verdict(a.score),P=[['Tendance',a.T,30],['Élan',a.M,25],['Analystes',a.A,30],['Projection',a.F,15]];
+  const favBtn=store.list.includes(sel)?`<button type="button" class="rm" data-rm="${esc(sel)}">Retirer ${esc(sel)} de mes favoris</button>`:`<button type="button" style="background:var(--acc);color:var(--on);border-color:var(--acc);justify-self:start;font-weight:600" data-addfav="${esc(sel)}">Ajouter ${esc(sel)} à mes favoris</button>`;
+  if(!a){el.innerHTML=h+`<p class="mut">${d.loading?'Chargement de l\'historique… (Twelve Data gratuit : 8 actions par minute)':'Historique indisponible pour ce ticker.'}</p>`+favBtn;return}
+  const [k,vt,vs]=verdict(a.score),P=[['Tendance','tendance',a.T,30],['Élan','elan',a.M,25],['Analystes','analystes',a.A,30],['Projection','projection',a.F,15]];
   const rc=a.rec,cols=[['sb','Achat fort','#0a7d3e'],['b','Achat','#3ca66a'],['h','Conserver','#8a8f9e'],['s','Vente','#e0705f'],['ss','Vente forte','#c4251c']];
-  const ps=store.pos[sel]||{},al=store.alerts[sel]||{},o=plOf(sel),per=store.set.per,tg=d.tg;
-  h+=`<div class="ic${icFull?' full':''}" id="ic"><div class="ich"><b id="icP"></b><span id="icC"></span><small id="icT"></small></div><svg id="cI" height="${icFull?Math.max(240,innerHeight-190):300}" role="img" aria-label="Graphique du cours, glisse le doigt pour lire les valeurs"></svg><div class="rng" role="group" aria-label="Période">${RNG.map(r=>`<button type="button" data-rng="${r}" aria-pressed="${r===icR}">${RL[r]}</button>`).join('')}<button type="button" class="x" id="bFull" aria-label="${icFull?'Réduire':'Agrandir'} le graphique">${icFull?'✕':'⤢'}</button></div></div>
-  ${(()=>{const r=reinf(sel);if(!r)return'';const add=Math.max(1,Math.round(ps.q/2));return`<div class="rfx ${r.v}"><h3 class="s">Renforcer ma position ?</h3><p class="rv">${r.t}</p>
-    ${r.why.length?`<ul class="sigs">${r.why.map(x=>`<li class="p">${esc(x)}</li>`).join('')}</ul>`:''}${r.warn.length?`<ul class="sigs" style="margin-top:6px">${r.warn.map(x=>`<li class="n">${esc(x)}</li>`).join('')}</ul>`:''}
-    <div class="calc"><label>Actions à ajouter<input id="rN" type="text" inputmode="decimal" value="${dec(add)}" autocomplete="off"></label><label>Prix d'achat ($)<input id="rP" type="text" inputmode="decimal" value="${dec(+a.p.toFixed(2))}" autocomplete="off"></label><div id="rRes" class="res"></div></div>
-    <p class="mut" style="font-size:13px;margin:8px 0 0">Indication calculée par l'app, pas un conseil d'investissement. Ne renforce qu'avec un montant que tu acceptes de risquer.</p></div>`})()}
-  <div class="verd ${k}"><div class="sc">${a.score}</div><div><h3>${vt}</h3><p>${vs}</p></div></div>
-  <div class="askai"><b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".7"/></svg>Demander à l'IA</b>${aiQs(sel).map(q=>`<button type="button" data-ask="${esc(q)}">${esc(q)}</button>`).join('')}</div>
-  <div class="parts">${P.map(([n,v,mx])=>`<div class="part"><span>${n}</span><b>${v}<small class="mut" style="font-size:14px"> / ${mx}</small></b><div class="bar"><i style="width:${v/mx*100}%"></i></div></div>`).join('')}</div>
-  <div class="plan"><div><span>Zone d'achat indicative</span><b>${usd(a.entryLo)} – ${usd(a.entryHi)}</b></div><div><span>Stop indicatif (2 × ATR)</span><b class="dn">${usd(a.stop)}</b></div><div><span>Objectif analystes · gain/risque</span><b class="up">${usd(a.tgt)}</b> <span style="display:inline">${a.rr!=null?'· '+fmt(a.rr,1):''}</span></div></div>
-  <div><div class="per" role="group" aria-label="Période du graphique">${[[63,'3 mois'],[126,'6 mois'],[252,'1 an']].map(([v,l])=>`<button type="button" data-per="${v}" aria-pressed="${per===v}">${l}</button>`).join('')}</div>
-  <svg id="cP" class="chart" height="320" role="img" aria-label="Graphique du cours avec moyennes mobiles, bandes de Bollinger, projection et objectif"></svg>
-  <div class="legend"><span><i style="background:var(--ink)"></i>Cours</span><span><i style="background:#e8930c"></i>Moy. 50 j</span><span><i style="background:#9b59d0"></i>Moy. 200 j</span><span><i style="background:var(--mut);opacity:.35;height:8px"></i>Bollinger</span><span><i style="background:var(--acc)"></i>Projection 1 mois (zone à 90 %)</span><span><i style="background:var(--up)"></i>Objectif</span>${ps.p?'<span><i style="background:var(--warn)"></i>Mon prix d\'achat</span>':''}</div></div>
-  <div class="two"><div><h3 class="s">RSI (14)</h3><svg id="cR" class="chart" height="110" role="img" aria-label="RSI"></svg></div><div><h3 class="s">MACD</h3><svg id="cM" class="chart" height="110" role="img" aria-label="MACD"></svg></div></div>
-  <div class="two"><div><h3 class="s">Signaux</h3><ul class="sigs">${a.S.map(([t,x])=>`<li class="${t>0?'p':t<0?'n':'z'}">${esc(x)}</li>`).join('')}</ul></div>
-  <div><h3 class="s">Analystes</h3>${a.tot?`<div class="ana">${cols.map(([c,n,col])=>rc[c]?`<div style="width:${rc[c]/a.tot*100}%;background:${col}" title="${n} : ${rc[c]}">${rc[c]}</div>`:'').join('')}</div><p class="mut" style="font-size:13px;margin:6px 0 12px">${cols.map(([c,n])=>`${n} ${rc[c]||0}`).join(' · ')}${rc.period?' · '+esc(rc.period):''}</p>`:'<p class="mut">Pas de consensus disponible.</p>'}
-  <table><tbody>
-  <tr><td>Objectif de cours moyen</td><td>${usd(a.tgt)}</td></tr>${tg&&tg.lo?`<tr><td>Fourchette des objectifs</td><td>${usd(tg.lo)} – ${usd(tg.hi)}</td></tr>`:''}<tr><td>Potentiel</td><td class="${cls(a.up)}">${pct(a.up)}</td></tr>
-  <tr><td>Projection 1 mois</td><td>${usd(a.fc[20].mid)} <span class="mut">(${usd(a.fc[20].lo)} à ${usd(a.fc[20].hi)})</span></td></tr>
-  <tr><td>Prochains résultats</td><td>${a.ed?frDate(a.ed)+(d.earn.hour==='bmo'?' (avant ouverture)':d.earn.hour==='amc'?' (après clôture)':''):'—'}</td></tr>
-  <tr><td>RSI 14</td><td>${fmt(a.r[a.r.length-1],1)}</td></tr><tr><td>Moyenne 50 j / 200 j</td><td>${usd(a.s50.at(-1))} / ${usd(a.s200.at(-1))}</td></tr>
-  <tr><td>Support / résistance 60 j</td><td>${usd(a.sup)} / ${usd(a.res)}</td></tr><tr><td>Plus bas / haut 52 sem.</td><td>${usd(a.lo52)} / ${usd(a.hi52)}</td></tr>
-  <tr><td>ATR 14 (mouvement moyen/jour)</td><td>${usd(a.A14)}</td></tr><tr><td>Volatilité annualisée</td><td>${fmt(a.vol*Math.sqrt(252)*100,0)} %</td></tr><tr><td>PER</td><td>${fmt((d.met&&d.met.pe)??(d.ov&&d.ov.pe),1)}</td></tr><tr><td>Rendement du dividende</td><td>${d.met&&d.met.div?fmt(d.met.div,2)+' %':'—'}</td></tr><tr><td>Bêta (sensibilité au marché)</td><td>${fmt(d.met&&d.met.beta,2)}</td></tr>
-  </tbody></table></div></div>
-  <div class="two"><div><h3 class="s">Ma position et mes alertes</h3><form id="fMine" class="mine">
-    <label>Quantité<input id="mQ" type="text" inputmode="decimal" autocomplete="off" placeholder="ex. 12,5" value="${dec(ps.q)}"></label>
-    <label>Prix d'achat ($)<input id="mP" type="text" inputmode="decimal" autocomplete="off" placeholder="ex. 12,5" value="${dec(ps.p)}"></label>
-    <label>Alerte si le cours dépasse ($)<input id="mA" type="text" inputmode="decimal" autocomplete="off" placeholder="ex. 12,5" value="${dec(al.above)}"></label>
-    <label>Alerte si le cours passe sous ($)<input id="mB" type="text" inputmode="decimal" autocomplete="off" placeholder="ex. 12,5" value="${dec(al.below)}"></label>
-    <button type="submit" style="grid-column:1/-1">Enregistrer</button>
-    <div class="res">${o?`Valeur ${usd(o.v)} · <span class="${cls(o.pl)}">${sgn(o.pl)} (${pct(o.plp)})</span> · aujourd'hui <span class="${cls(o.day)}">${sgn(o.day)}</span>`:'<span class="mut">Indique ta quantité et ton prix d\'achat pour suivre tes gains.</span>'}</div>
-  </form></div>
-  <div><h3 class="s">Actualités (7 jours)</h3>${d.news&&d.news.length?`<ul class="news">${d.news.map(n=>`<li><a href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.h)}</a><small>${esc(n.src||'')} · ${new Date(n.t*1000).toLocaleDateString('fr-BE',{day:'numeric',month:'short'})}</small></li>`).join('')}</ul>`:'<p class="mut">Pas d\'actualité récente.</p>'}</div></div>
-  ${store.list.includes(sel)?`<button type="button" class="rm" data-rm="${esc(sel)}">Retirer ${esc(sel)} de mes favoris</button>`:`<button type="button" class="pri" style="background:var(--acc);color:var(--on);border-color:var(--acc);justify-self:start" data-addfav="${esc(sel)}">Ajouter ${esc(sel)} à mes favoris</button>`}`;
-  el.innerHTML=h;charts();calcRf()}
-
+  const ps=store.pos[sel]||{},al=store.alerts[sel]||{},o=plOf(sel),per=store.set.per,tg=d.tg,rf=reinf(sel),last=v=>v[v.length-1];
+  const nN=d.news&&d.news.length||0,DT=[['sum','Résumé'],['tech','Technique'],['ana','Analystes'],['pos','Position'],['news','Actus'+(nN?' '+nN:'')]];
+  let t=DT.some(x=>x[0]===store.set.dtab)?store.set.dtab:'sum';
+  h+=`<div class="dtb" role="tablist" aria-label="Sections de la fiche">${DT.map(([id,l])=>`<button type="button" role="tab" data-dt="${id}" aria-selected="${id===t}">${l}</button>`).join('')}</div>`;
+  const ed=a.ed?frDate(a.ed)+(d.earn&&d.earn.hour==='bmo'?' (avant ouverture)':d.earn&&d.earn.hour==='amc'?' (après clôture)':''):'—';
+  if(t==='sum'){
+    h+=`<div class="ic${icFull?' full':''}" id="ic"><div class="ich"><b id="icP"></b><span id="icC"></span><small id="icT"></small></div><svg id="cI" height="${icFull?Math.max(240,innerHeight-190):300}" role="img" aria-label="Graphique du cours, glisse le doigt pour lire les valeurs"></svg><div class="rng" role="group" aria-label="Période">${RNG.map(r=>`<button type="button" data-rng="${r}" aria-pressed="${r===icR}">${RL[r]}</button>`).join('')}<button type="button" class="x" id="bFull" aria-label="${icFull?'Réduire':'Agrandir'} le graphique">${icFull?'✕':'⤢'}</button></div></div>
+    <div class="verd ${k}"><div class="sc">${a.score}</div><div><h3>${vt}${ii('score')}</h3><p>${vs}</p></div></div>
+    ${rf?`<button type="button" class="rfb ${rf.v}" data-dt="pos"><b>${esc(rf.t)}</b><span>Ma position : ${pct(o&&o.plp)} · voir l'analyse et le calculateur →</span></button>`:''}
+    <div class="parts">${P.map(([n,kk,v,mx])=>`<div class="part"><span>${n}${ii(kk)}</span><b>${v}<small class="mut" style="font-size:14px"> / ${mx}</small></b><div class="bar"><i style="width:${v/mx*100}%"></i></div></div>`).join('')}</div>
+    <div class="kf"><div><span>Potentiel${ii('pot')}</span><b class="${cls(a.up)}">${pct(a.up)}</b></div><div><span>RSI${ii('rsi')}</span><b>${fmt(last(a.r),0)}</b></div><div><span>Résultats${ii('earn')}</span><b>${a.ed?(a.dE===0?"Aujourd'hui":a.dE===1?'Demain':frDate(a.ed)):'—'}</b></div><div><span>Projection 1 mois${ii('projection')}</span><b class="${cls(a.fcChg)}">${pct(a.fcChg)}</b></div></div>
+    <div class="plan"><div><span>Zone d'achat indicative${ii('zone')}</span><b>${usd(a.entryLo)} – ${usd(a.entryHi)}</b></div><div><span>Stop indicatif${ii('stop')}</span><b class="dn">${usd(a.stop)}</b></div><div><span>Objectif · gain/risque${ii('rr')}</span><b class="up">${usd(a.tgt)}</b> <span style="display:inline">${a.rr!=null?'· '+fmt(a.rr,1):''}</span></div></div>
+    <div class="askai"><b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".7"/></svg>Demander à l'IA</b>${aiQs(sel).map(qq=>`<button type="button" data-ask="${esc(qq)}">${esc(qq)}</button>`).join('')}</div>`}
+  if(t==='tech'){
+    h+=`<div class="card"><div class="per" role="group" aria-label="Période du graphique">${[[63,'3 mois'],[126,'6 mois'],[252,'1 an']].map(([v,l])=>`<button type="button" data-per="${v}" aria-pressed="${per===v}">${l}</button>`).join('')}</div>
+    <svg id="cP" class="chart" height="320" role="img" aria-label="Graphique technique avec moyennes mobiles, bandes de Bollinger, projection et objectif"></svg>
+    <div class="legend"><span><i style="background:var(--ink)"></i>Cours</span><span><i style="background:#e8930c"></i>Moy. 50 j</span><span><i style="background:#9b59d0"></i>Moy. 200 j</span><span><i style="background:var(--mut);opacity:.35;height:8px"></i>Bollinger</span><span><i style="background:var(--acc)"></i>Projection 1 mois</span><span><i style="background:var(--up)"></i>Objectif</span>${ps.p?'<span><i style="background:var(--warn)"></i>Mon prix d\'achat</span>':''}</div></div>
+    <div class="two"><div class="card"><h3 class="s">RSI (14)${ii('rsi')}</h3><svg id="cR" class="chart" height="110" role="img" aria-label="RSI"></svg></div><div class="card"><h3 class="s">MACD${ii('macd')}</h3><svg id="cM" class="chart" height="110" role="img" aria-label="MACD"></svg></div></div>
+    <div class="two"><div class="card"><h3 class="s">Signaux${ii('score')}</h3><ul class="sigs">${a.S.map(([tt,x])=>`<li class="${tt>0?'p':tt<0?'n':'z'}">${esc(x)}</li>`).join('')}</ul></div>
+    <div class="card"><h3 class="s">Niveaux techniques</h3><table><tbody>
+    ${row('RSI 14','rsi',fmt(last(a.r),1))}${row('Moyenne 50 j / 200 j','mm',`${usd(last(a.s50))} / ${usd(last(a.s200))}`)}${row('Bandes de Bollinger','boll',`${usd(last(a.bl))} – ${usd(last(a.bu))}`)}
+    ${row('Support / résistance 60 j','sr',`${usd(a.sup)} / ${usd(a.res)}`)}${row('Plus bas / haut 52 sem.','h52',`${usd(a.lo52)} / ${usd(a.hi52)}`)}${row('ATR 14 (mouvement/jour)','atr',usd(a.A14))}
+    ${row('Volatilité annualisée','vol',fmt(a.vol*Math.sqrt(252)*100,0)+' %')}${row('Projection 1 mois','projection',`${usd(a.fc[20].mid)} <span class="mut">(${usd(a.fc[20].lo)} à ${usd(a.fc[20].hi)})</span>`)}
+    </tbody></table></div></div>`}
+  if(t==='ana'){
+    h+=`<div class="card"><h3 class="s">Consensus${ii('cons')}</h3>${a.tot?`<div class="ana">${cols.map(([c,n,col])=>rc[c]?`<div style="width:${rc[c]/a.tot*100}%;background:${col}" title="${n} : ${rc[c]}">${rc[c]}</div>`:'').join('')}</div><p class="mut" style="font-size:13px;margin:6px 0 0">${cols.map(([c,n])=>`${n} ${rc[c]||0}`).join(' · ')}${rc.period?' · '+esc(rc.period):''}</p>`:'<p class="mut">Pas de consensus disponible.</p>'}</div>
+    <div class="two"><div class="card"><h3 class="s">Objectif de cours</h3><table><tbody>
+    ${row('Objectif moyen','tgt',usd(a.tgt))}${tg&&tg.lo?row('Fourchette des objectifs','',`${usd(tg.lo)} – ${usd(tg.hi)}`):''}${row('Potentiel','pot',pct(a.up),cls(a.up))}${row('Rapport gain/risque','rr',a.rr!=null?fmt(a.rr,1):'—')}
+    </tbody></table></div><div class="card"><h3 class="s">Fondamentaux</h3><table><tbody>
+    ${row('Prochains résultats','earn',ed)}${row('PER','per',fmt((d.met&&d.met.pe)??(d.ov&&d.ov.pe),1))}${row('Rendement du dividende','div',d.met&&d.met.div?fmt(d.met.div,2)+' %':'—')}${row('Bêta','beta',fmt(d.met&&d.met.beta,2))}
+    </tbody></table></div></div>`}
+  if(t==='pos'){
+    if(rf){const add=Math.max(1,Math.round(ps.q/2));h+=`<div class="rfx ${rf.v}"><h3 class="s">Renforcer ma position ?${ii('renf')}</h3><p class="rv">${rf.t}</p>
+      ${rf.why.length?`<ul class="sigs">${rf.why.map(x=>`<li class="p">${esc(x)}</li>`).join('')}</ul>`:''}${rf.warn.length?`<ul class="sigs" style="margin-top:6px">${rf.warn.map(x=>`<li class="n">${esc(x)}</li>`).join('')}</ul>`:''}
+      <div class="calc"><label>Actions à ajouter<input id="rN" type="text" inputmode="decimal" value="${dec(add)}" autocomplete="off"></label><label>Prix d'achat ($)<input id="rP" type="text" inputmode="decimal" value="${dec(+a.p.toFixed(2))}" autocomplete="off"></label><div id="rRes" class="res"></div></div>
+      <p class="mut" style="font-size:13px;margin:8px 0 0">Indication calculée par l'app, pas un conseil d'investissement. Ne renforce qu'avec un montant que tu acceptes de risquer.</p></div>`}
+    h+=`<div class="card"><h3 class="s">Ma position et mes alertes</h3><form id="fMine" class="mine">
+      <label>Quantité<input id="mQ" type="text" inputmode="decimal" autocomplete="off" placeholder="ex. 12,5" value="${dec(ps.q)}"></label>
+      <label>Prix d'achat moyen ($)<input id="mP" type="text" inputmode="decimal" autocomplete="off" placeholder="ex. 152,30" value="${dec(ps.p)}"></label>
+      <label>Alerte si le cours dépasse ($)<input id="mA" type="text" inputmode="decimal" autocomplete="off" placeholder="facultatif" value="${dec(al.above)}"></label>
+      <label>Alerte si le cours passe sous ($)<input id="mB" type="text" inputmode="decimal" autocomplete="off" placeholder="facultatif" value="${dec(al.below)}"></label>
+      <button type="submit" style="grid-column:1/-1">Enregistrer</button>
+      <div class="res">${o?`Valeur ${usd(o.v)} · <span class="${cls(o.pl)}">${sgn(o.pl)} (${pct(o.plp)})</span> · aujourd'hui <span class="${cls(o.day)}">${sgn(o.day)}</span>`:'<span class="mut">Indique ta quantité et ton prix d\'achat pour suivre tes gains et recevoir les conseils de renforcement.</span>'}</div>
+    </form></div>`}
+  if(t==='news')h+=`<div class="card"><h3 class="s">Actualités (7 jours)</h3>${nN?`<ul class="news">${d.news.map(n=>`<li><a href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.h)}</a><small>${esc(n.src||'')} · ${new Date(n.t*1000).toLocaleDateString('fr-BE',{day:'numeric',month:'short'})}</small></li>`).join('')}</ul>`:'<p class="mut">Pas d\'actualité récente.</p>'}</div>`;
+  h+=favBtn;el.innerHTML=h;charts();calcRf()}
 /* ---------- recherche d'opportunités ---------- */
 const UNIV=['AAPL','MSFT','NVDA','AMZN','GOOGL','META','TSLA','AVGO','JPM','V','MA','LLY','UNH','XOM','JNJ','PG','COST','HD','NFLX','AMD','ORCL','CRM','ADBE','KO','PEP','WMT','BAC','CSCO','QCOM','DIS','MCD','NKE','PLTR','UBER','ABBV','MRK','CVX','TMO','INTU','NOW','GS','CAT','GE','IBM','SHOP','ARM','MU','PANW','ANET','SPOT'];
 let scanSt={run:false,done:0,tot:0};
@@ -657,9 +762,9 @@ async function listModels(k){const c=store.aiModels||(store.aiModels={});if(c[k]
     const pref=[/gpt-oss-120b/,/llama-3\.3-70b/,/llama-4-maverick/,/kimi/,/qwen/,/llama-4-scout/,/gpt-oss-20b/,/llama-3\.1-8b/],rk=n=>{const i=pref.findIndex(x=>x.test(n));return i<0?99:i};L.sort((a,b)=>rk(a)-rk(b));ids=L}
   c[k]={at:Date.now(),key:store.keys[k],m:ids.slice(0,4)};save();return c[k].m}
 const think=m=>/gemini-3/.test(m)?{thinkingConfig:{thinkingLevel:'low'}}:/2\.5-flash/.test(m)?{thinkingConfig:{thinkingBudget:0}}:/2\.5-pro/.test(m)?{thinkingConfig:{thinkingBudget:128}}:{};
-async function askGemini(c){let last='';const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function askGemini(c,H){let last='';const wait=ms=>new Promise(r=>setTimeout(r,ms));
   let ms;try{ms=await listModels('gem')}catch(e){if(/clé refusée|hors connexion/.test(e.message))throw e;ms=[]}if(!ms.length)ms=['gemini-flash-latest','gemini-2.5-flash','gemini-2.5-flash-lite'];
-  const sys=sysPrompt(c,false),hist=hcut(4,500);
+  const sys=sysPrompt(c,false),hist=H||hcut(4,500);
   for(const m of ms.slice(0,3)){let noThink=false;for(let tr=0;tr<3;tr++){let r;aiStep=`Gemini (${m})`+(tr?' · nouvel essai':'');
     const gc={temperature:.3,maxOutputTokens:1200,...(noThink?{}:think(m))};
     try{r=await fetchT(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${E(store.keys.gem)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(h=>({role:h.r==='user'?'user':'model',parts:[{text:h.txt}]})),generationConfig:gc})},35000)}
@@ -672,10 +777,10 @@ async function askGemini(c){let last='';const wait=ms=>new Promise(r=>setTimeout
     if(!r.ok)throw new Error(errMsg(r,j,'Gemini'));
     const t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.thought?'':(p.text||'')).join('').trim();if(!t){last='réponse vide';break}return{t,prov:'Gemini · '+m}}}
   if(/modèle indisponible/.test(last)&&store.aiModels)delete store.aiModels.gem;throw new Error(last||'indisponible')}
-async function askGroq(c){let last='',ms;try{ms=await listModels('groq')}catch(e){if(/clé refusée|hors connexion/.test(e.message))throw e;ms=[]}if(!ms.length)ms=['llama-3.3-70b-versatile','llama-3.1-8b-instant'];
+async function askGroq(c,H){let last='',ms;try{ms=await listModels('groq')}catch(e){if(/clé refusée|hors connexion/.test(e.message))throw e;ms=[]}if(!ms.length)ms=['llama-3.3-70b-versatile','llama-3.1-8b-instant'];
   const modes=[[false,4,500,900],[true,2,300,700],[true,1,300,500]];
   for(const m of ms){for(const [cm,n,len,mt] of modes){let r;aiStep=`Groq (${m.replace(/^.*\//,'')})`+(cm?' · version courte':'');
-    try{r=await fetchT('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+store.keys.groq},body:JSON.stringify({model:m,temperature:.3,max_tokens:mt,messages:[{role:'system',content:sysPrompt(c,cm)},...hcut(n,len).map(h=>({role:h.r==='user'?'user':'assistant',content:h.txt}))]})},30000)}
+    try{r=await fetchT('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+store.keys.groq},body:JSON.stringify({model:m,temperature:.3,max_tokens:mt,messages:[{role:'system',content:sysPrompt(c,cm)},...(H||hcut(n,len)).map(h=>({role:h.r==='user'?'user':'assistant',content:h.txt}))]})},30000)}
     catch(e){if(/hors connexion/.test(e.message))throw e;last=e.message==='délai dépassé'?'trop lent à répondre':e.message;break}
     const j=await r.json().catch(()=>({})),em=(j.error&&j.error.message)||'';
     if(r.status===413||(r.status===400&&/too large|context|tokens/i.test(em))||(r.status===429&&/tokens per minute|TPM|too large/i.test(em))){last='question trop longue pour l\'offre gratuite';continue}
@@ -687,9 +792,9 @@ async function testKey(k){const v=$(k==='gem'?'#kGem':'#kGroq').value.trim(),out
   try{const r=k==='gem'?await fetchT(`https://generativelanguage.googleapis.com/v1beta/models?key=${E(v)}`,{},15000):await fetchT('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+v}},15000);const j=await r.json().catch(()=>({}));
     if(r.ok){const n=(j.models||j.data||[]).length;out.textContent=`✓ Clé valide (${n} modèles disponibles). Pense à Enregistrer.`;out.className='tk ok'}else{out.textContent='✗ '+errMsg(r,j,k==='gem'?'Gemini':'Groq');out.className='tk ko'}}
   catch(e){out.textContent='✗ '+e.message;out.className='tk ko'}}
-async function askAI(c){const errs=[];
-  if(store.keys.gem){try{const r=await askGemini(c);store.gemSt='OK';return r}catch(e){store.gemSt=e.message;errs.push('Gemini : '+e.message);if(/hors connexion/.test(e.message))throw new Error('Hors connexion : l\'assistant a besoin d\'Internet.')}}
-  if(store.keys.groq){try{const r=await askGroq(c);store.groqSt='OK';return r}catch(e){store.groqSt=e.message;errs.push('Groq : '+e.message)}}
+async function askAI(c,H){const errs=[];
+  if(store.keys.gem){try{const r=await askGemini(c,H);store.gemSt='OK';return r}catch(e){store.gemSt=e.message;errs.push('Gemini : '+e.message);if(/hors connexion/.test(e.message))throw new Error('Hors connexion : l\'assistant a besoin d\'Internet.')}}
+  if(store.keys.groq){try{const r=await askGroq(c,H);store.groqSt='OK';return r}catch(e){store.groqSt=e.message;errs.push('Groq : '+e.message)}}
   throw new Error(errs.length?errs.join(' · ')+(errs.some(x=>/surchargés/.test(x))?' — réessaie dans une minute'+(store.keys.groq?'':', ou ajoute une clé Groq gratuite en secours (Réglages > Sources)'):''):'Ajoute une clé gratuite Gemini ou Groq dans Réglages > Sources.')}
 function md(t){let h='',ul=false;for(let l of esc(t).split('\n')){l=l.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/__(.+?)__/g,'<b>$1</b>');
   const li=l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/),hd=l.match(/^\s*#{1,4}\s+(.*)/);
@@ -712,6 +817,8 @@ async function sendAI(txt){txt=String(txt||'').trim();if(!txt||aiBusy)return;
   aiBusy=true;aiStep='Préparation';aiT0=Date.now();drawAI();const tick=setInterval(()=>{const el=$('#aiStep');if(el)el.textContent=`${aiStep} · ${Math.round((Date.now()-aiT0)/1000)} s`},1000);
   try{const r=await askAI(aiCtx);store.chat.push({r:'ai',txt:r.t,prov:r.prov,ctx:aiCtx,t:Date.now()})}catch(e){store.chat.push({r:'err',txt:e.message,t:Date.now()})}
   clearInterval(tick);store.chat=store.chat.slice(-40);aiBusy=false;save();drawAI()}
+{const bt=$('#bTop');let tk=false;addEventListener('scroll',()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{bt.classList.toggle('on',scrollY>500);tk=false})},{passive:true});
+  bt.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))}
 $('#bAI').addEventListener('click',()=>openAI(sel&&D[sel]&&D[sel].an&&document.querySelector('#det .askai')&&innerWidth>860?sel:'all'));
 $('#aiX').addEventListener('click',closeAI);$('#ai').addEventListener('click',e=>{if(e.target.id==='ai')closeAI()});
 $('#ai').addEventListener('keydown',e=>{if(e.key==='Escape')closeAI()});
@@ -756,7 +863,8 @@ const ro=new ResizeObserver(()=>charts());ro.observe($('#det'));
 
 /* ---------- événements ---------- */
 $('#list').addEventListener('click',e=>{const b=e.target.closest('.row');if(!b)return;sel=b.dataset.s;drawList();drawDetail();if(innerWidth<=860)$('#det').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
-$('#det').addEventListener('click',e=>{const rb=e.target.closest('[data-rng]');if(rb){icR=rb.dataset.rng;store.set.rng=icR;save();scrub=false;drawDetail();return}
+$('#det').addEventListener('click',e=>{const tb=e.target.closest('[data-dt]');if(tb){store.set.dtab=tb.dataset.dt;save();drawDetail();const bar=$('#det .dtb');if(bar&&bar.getBoundingClientRect().top<0)bar.scrollIntoView({block:'start'});return}
+  const rb=e.target.closest('[data-rng]');if(rb){icR=rb.dataset.rng;store.set.rng=icR;save();scrub=false;drawDetail();return}
   const af=e.target.closest('[data-addfav]');if(af){const x=af.dataset.addfav;if(!store.list.includes(x)){store.list.push(x);save();sub(x)}toast(x+' ajouté à tes favoris');draw();return}
   if(e.target.closest('#bFull')){icFull=!icFull;document.body.style.overflow=icFull?'hidden':'';scrub=false;drawDetail();return}
   const pb=e.target.closest('[data-per]');if(pb){store.set.per=+pb.dataset.per;save();drawDetail();return}
