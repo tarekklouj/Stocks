@@ -65,7 +65,7 @@ main{max-width:1240px;margin:auto;padding:20px 16px;display:grid;grid-template-c
 #demo{grid-column:1/-1;background:var(--card);border-left:4px solid var(--warn);padding:12px 16px;border-radius:8px;font-size:15px;display:none}
 aside form{display:flex;gap:8px;margin-bottom:12px}aside form button{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}aside form input{flex:1}
 #top3{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 12%,var(--card)),var(--card));border-radius:16px;padding:14px;margin-bottom:12px;display:grid;gap:6px}#top3 h3{font-size:22px;margin-bottom:2px}
-.tp{display:grid;grid-template-columns:24px minmax(0,1fr) 52px;gap:8px;align-items:center;text-align:left;width:100%;padding:8px 10px;background:var(--bg);border:0;border-radius:12px}
+.tp{display:grid;grid-template-columns:24px minmax(0,1fr) 56px;gap:8px;align-items:center;text-align:left;width:100%;padding:8px 10px;background:var(--bg);border:0;border-radius:12px}
 .tp .rk{font-weight:700;color:var(--acc);font-size:18px}.tp b{display:block}.tp small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #top3 p{margin:2px 0;font-size:13px}
 .sec{font-size:24px;margin:6px 0 10px}
@@ -110,7 +110,7 @@ body.vc .vs{display:none!important}body:not(.vc) .vcx{display:none!important}
 #pf b{font-size:24px;display:block;font-variant-numeric:tabular-nums}#pf span{font-size:14px}
 .tools{display:flex;gap:8px;align-items:center;margin-bottom:10px;font-size:14px}.tools select{flex:1}
 #list{display:grid;gap:6px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) 60px auto 52px;gap:10px;align-items:center;text-align:left;padding:10px 12px;width:100%;background:var(--bg);border-radius:14px;transition:border-color .15s,background .15s}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 60px auto 56px;gap:10px;align-items:center;text-align:left;padding:10px 12px;width:100%;background:var(--bg);border-radius:14px;transition:border-color .15s,background .15s}
 .row:hover{background:var(--card)}.spk{width:60px;height:28px;display:block}
 @media(max-width:360px){.row{grid-template-columns:minmax(0,1fr) auto 52px}.spk{display:none}}
 .row[aria-current=true]{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}
@@ -120,6 +120,9 @@ body.vc .vs{display:none!important}body:not(.vc) .vcx{display:none!important}
 .spk{color:var(--mut)}
 .tag{font-size:11px;font-weight:600;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px;background:var(--card);color:var(--mut)}
 .tag.e{background:var(--warn);color:#fff}.tag.a{background:var(--acc);color:var(--on)}
+.pw{display:grid;gap:3px;justify-items:stretch}.pe{font-size:11px;font-weight:700;text-align:center;border-radius:6px;padding:1px 0;white-space:nowrap}.pe.g{color:var(--up)}.pe.o{color:var(--warn)}.pe.r{color:var(--dn)}
+.ent{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px}.ent .chip{font-weight:700;font-size:14px;border-radius:20px;padding:3px 12px;color:var(--on)}.ent .chip.g{background:var(--up)}.ent .chip.o{background:var(--warn)}.ent .chip.r{background:var(--dn)}
+.entw{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:3px;font-size:13px;color:var(--mut)}.entw li::before{content:'+ ';font-weight:700;color:var(--dn)}.entw li.m::before{content:'− ';color:var(--up)}
 .pill{border-radius:10px;text-align:center;font-weight:700;padding:6px 0;font-size:15px;background:var(--card)}
 .pill.g{background:var(--up);color:var(--on)}.pill.o{background:var(--warn);color:var(--on)}
 .flash{animation:fl .8s}@keyframes fl{from{background:color-mix(in srgb,var(--acc) 18%,transparent)}}
@@ -519,7 +522,18 @@ function calcAn(d,cs){
   if(rr!=null)S.push([rr>=2?1:rr>=1?0:-1,`Rapport gain/risque ${fmt(rr,1)} : ${rr>=2?'favorable':rr>=1?'moyen':'défavorable'} (objectif contre stop à 2 ATR)`]);
   if(dE!=null&&dE>=0&&dE<=10)S.push([0,`Résultats trimestriels ${dE===0?'aujourd\'hui':dE===1?'demain':'dans '+dE+' jours'} (${frDate(ed)}) : forte volatilité possible`]);
   const score=Math.round(T+M+A+F);
-  return{cs,c,s20,s50,s200,bu,bl,r,mac,sg,hist,hi52,lo52,sup,res,fc,fcChg,r2,vol,rec,tot,buyR,tgt,up,S,score,T,M,A,F,p,A14,stop,rr,entryLo,entryHi,dE,ed,vRel,ath:d.cx?((d.mk&&d.mk.ath)||hi52):null};
+  /* prix d'entrée : le cours est-il tendu ou raisonnable ? */
+  let ec=0;const ew=[],ext=v50?p/v50-1:0,pe=(d.met&&d.met.pe)||(d.ov&&d.ov.pe)||null;
+  if(ext>.15){ec+=2;ew.push([1,`${pct(ext,0)} au-dessus de sa moyenne 50 jours : cours très tendu`])}else if(ext>.08){ec+=1;ew.push([1,`${pct(ext,0)} au-dessus de sa moyenne 50 jours`])}else if(ext<-.05){ec-=1;ew.push([-1,`${pct(ext,0)} sous sa moyenne 50 jours`])}
+  if(R>75){ec+=2;ew.push([1,`RSI ${fmt(R,0)} : nettement suracheté`])}else if(R>70){ec+=1;ew.push([1,`RSI ${fmt(R,0)} : suracheté`])}else if(R<30){ec-=2;ew.push([-1,`RSI ${fmt(R,0)} : survendu`])}else if(R<40){ec-=1;ew.push([-1,`RSI ${fmt(R,0)} : après une baisse`])}
+  if(p>=hi52*.97){ec+=1;ew.push([1,'Collé à son plus haut sur 52 semaines'])}
+  if(bu[i]!=null&&p>bu[i]){ec+=1;ew.push([1,'Au-dessus de sa bande de Bollinger haute'])}else if(bl[i]!=null&&p<bl[i]){ec-=1;ew.push([-1,'Sous sa bande de Bollinger basse'])}
+  if(p<=sup*1.04){ec-=1;ew.push([-1,`Proche de son support (${usd(sup)})`])}
+  if(d.cx){const ath=(d.mk&&d.mk.ath)||hi52,dd=p/ath-1;if(dd>-.1){ec+=1;ew.push([1,'À moins de 10 % de son record historique'])}else if(dd<-.5){ec-=1;ew.push([-1,`À ${pct(dd,0)} de son record historique`])}}
+  else{if(up!=null){if(up<.05){ec+=1;ew.push([1,`Peu de potentiel jusqu'à l'objectif des analystes (${pct(up)})`])}else if(up>.2&&ext<.08&&p<hi52*.97){ec-=1;ew.push([-1,`${pct(up)} de potentiel jusqu'à l'objectif des analystes`])}}
+    if(pe!=null&&pe>45){ec+=1;ew.push([1,`PER élevé (${fmt(pe,0)}) : bénéfices futurs déjà payés cher`])}}
+  const entry={v:ec>=2?'r':ec>=0?'o':'g',l:ec>=2?'Cher':ec>=0?'Correct':'Bon prix',c:ec,why:ew};
+  return{entry,cs,c,s20,s50,s200,bu,bl,r,mac,sg,hist,hi52,lo52,sup,res,fc,fcChg,r2,vol,rec,tot,buyR,tgt,up,S,score,T,M,A,F,p,A14,stop,rr,entryLo,entryHi,dE,ed,vRel,ath:d.cx?((d.mk&&d.mk.ath)||hi52):null};
 }
 /* ---------- historique du score ---------- */
 const isFav=k=>store.list.includes(k)||(k.startsWith('c:')&&(store.clist||[]).includes(k.slice(2)));
@@ -543,6 +557,7 @@ function reinf(s){const ps=store.pos[s],d=D[s],a=d&&d.an;if(!ps||!ps.q||!a)retur
   if(a.up!=null){if(a.up>=.15){n+=2;why.push(`Objectif moyen des analystes ${usd(a.tgt)}, soit ${pct(a.up)} de potentiel`)}else if(a.up<.05){n-=1;warn.push(`Peu de potentiel jusqu'à l'objectif des analystes (${pct(a.up)})`)}}
   if(a.buyR!=null){if(a.buyR>=.6){n+=1;why.push(`${fmt(a.buyR*100,0)} % des analystes conseillent d'acheter`)}else if(a.buyR<.4){n-=1;warn.push('Les analystes sont plutôt réservés')}}
   if(p<ps.p)why.push(`Le cours (${usd(p)}) est sous ton prix d'achat (${usd(ps.p)}) : renforcer baisserait ton prix moyen`);
+  if(a.entry&&a.entry.v==='r'){n-=1;warn.push("Prix d'entrée jugé cher par l'app : renforcer maintenant revient à acheter au plus haut")}else if(a.entry&&a.entry.v==='g'&&tr){n+=1;why.push("Prix d'entrée jugé raisonnable par l'app")}
   if(a.dE!=null&&a.dE>=0&&a.dE<=5){n-=1;warn.push(`Résultats ${a.dE===0?"aujourd'hui":a.dE===1?'demain':'dans '+a.dE+' jours'} : mieux vaut attendre la publication`)}
   const fall=!tr&&H<0&&H<=Hp,v=fall?'r':n>=5&&a.score>=50?'g':n>=2?'o':'r';
   const t=v==='g'?'Bon moment pour renforcer':v==='o'?'Renforcement possible, attends une confirmation':fall?'Ne renforce pas pour l\'instant : la baisse continue':'Pas le bon moment pour renforcer';
@@ -579,14 +594,14 @@ function drawList(flash){
   const R=(keys,el)=>{const L=[...keys].sort(k==='name'?(a,b)=>a<b?-1:1:(a,b)=>val(b)-val(a));
   el.innerHTML=L.length?L.map(s=>{const d=D[s]||{},q=d.quote,ch=q&&q.pc?q.c/q.pc-1:null,sc=d.an?d.an.score:null,kk=sc==null?'':sc>=70?'g':sc>=50?'o':'',o=plOf(s),dE=d.an?d.an.dE:null,al=store.alerts[s];
     const sub=d.loading&&!d.an?'chargement…':d.err&&!d.an?'erreur':o?`<span class="${cls(o.pl)}">${pct(o.plp)}</span> sur ma position`:esc((d.prof&&d.prof.name)||(d.ov&&d.ov.name)||'');
-    return`<button type="button" class="row${flash&&flash.includes(s)?' flash':''}" data-s="${esc(s)}" aria-current="${s===sel}"><span><b>${esc(disp(s))}${dE!=null&&dE>=0&&dE<=7?`<span class="tag e">résultats ${dE===0?'auj.':'J-'+dE}</span>`:''}${(()=>{const r=reinf(s);return r&&r.v==='g'?'<span class="tag g">renforcer</span>':''})()}${al&&(al.above||al.below)?'<span class="tag a">alerte</span>':''}</b><small>${sub}</small></span>${spk(d.an)}<span class="px">${q?usd(q.c):'—'}<small class="${cls(ch)}">${pct(ch,2)}</small></span><span class="pill ${kk}" title="Score d'opportunité">${sc??'…'}</span></button>`}).join(''):'<p class="mut">Aucune action pour l\'instant.</p>'};
+    return`<button type="button" class="row${flash&&flash.includes(s)?' flash':''}" data-s="${esc(s)}" aria-current="${s===sel}"><span><b>${esc(disp(s))}${dE!=null&&dE>=0&&dE<=7?`<span class="tag e">résultats ${dE===0?'auj.':'J-'+dE}</span>`:''}${(()=>{const r=reinf(s);return r&&r.v==='g'?'<span class="tag g">renforcer</span>':''})()}${al&&(al.above||al.below)?'<span class="tag a">alerte</span>':''}</b><small>${sub}</small></span>${spk(d.an)}<span class="px">${q?usd(q.c):'—'}<small class="${cls(ch)}">${pct(ch,2)}</small></span><span class="pw"><span class="pill ${kk}" title="Score d'opportunité">${sc??'…'}</span>${d.an?`<small class="pe ${d.an.entry.v}" title="Prix d'entrée">${d.an.entry.l.toLowerCase()}</small>`:''}</span></button>`}).join(''):'<p class="mut">Aucune action pour l\'instant.</p>'};
   R(store.list,$('#list'));R(store.clist.map(ck),$('#clist'))}
 function applyView(){const v=store.set.view==='c'?'c':'s';document.body.classList.toggle('vc',v==='c');for(const b of document.querySelectorAll('.vw [data-v]'))b.setAttribute('aria-selected',b.dataset.v===v)}
 function draw(){applyView();drawBrief();drawTop();drawPf();drawList();drawCal();drawDetail();status()}
 
 let detPending=false,txK='b';
 $('#det').addEventListener('focusout',()=>setTimeout(()=>{const ae=document.activeElement,el=$('#det');if(detPending&&!(ae&&el.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))drawDetail()},300));
-const GT={score:"Score d'opportunité",tendance:'Tendance',elan:'Élan',analystes:'Analystes',projection:'Projection à 1 mois',rsi:'RSI',macd:'MACD',mm:'Moyennes mobiles 50 et 200 jours',boll:'Bandes de Bollinger',sr:'Support et résistance',h52:'Plus bas et plus haut sur 52 semaines',atr:'ATR',vol:'Volatilité annualisée',zone:"Zone d'achat indicative",stop:'Stop indicatif',rr:'Rapport gain/risque',tgt:'Objectif de cours',pot:'Potentiel',cons:'Consensus des analystes',per:'PER',div:'Rendement du dividende',beta:'Bêta',earn:'Résultats trimestriels',renf:'Renforcer ma position',fng:'Indice Fear & Greed',sent:'Sentiment',ath:'Plus haut historique',pru:'Prix de revient moyen',real:'Plus-values réalisées',hist:'Évolution du score',cap:'Capitalisation'};
+const GT={score:"Score d'opportunité",tendance:'Tendance',elan:'Élan',analystes:'Analystes',projection:'Projection à 1 mois',rsi:'RSI',macd:'MACD',mm:'Moyennes mobiles 50 et 200 jours',boll:'Bandes de Bollinger',sr:'Support et résistance',h52:'Plus bas et plus haut sur 52 semaines',atr:'ATR',vol:'Volatilité annualisée',zone:"Zone d'achat indicative",stop:'Stop indicatif',rr:'Rapport gain/risque',tgt:'Objectif de cours',pot:'Potentiel',cons:'Consensus des analystes',per:'PER',div:'Rendement du dividende',beta:'Bêta',earn:'Résultats trimestriels',renf:'Renforcer ma position',fng:'Indice Fear & Greed',sent:'Sentiment',ath:'Plus haut historique',pru:'Prix de revient moyen',real:'Plus-values réalisées',hist:'Évolution du score',cap:'Capitalisation',entry:"Prix d'entrée"};
 const GL={score:"Note de 0 à 100 calculée par l'app : tendance (30 points), élan (25), analystes (30) et projection (15). À partir de 70 : opportunité intéressante. De 50 à 69 : à surveiller.",
 tendance:"Direction de fond du cours, d'après les moyennes 50 et 200 jours. Un cours au-dessus de ses moyennes indique une tendance haussière.",
 elan:"Force du mouvement récent, mesurée avec le RSI et le MACD.",
@@ -617,7 +632,8 @@ ath:"Prix le plus élevé jamais atteint. L'écart indique de combien le cours e
 pru:"Prix moyen payé par action ou par crypto, frais d'achat compris. Une vente ne change pas ce prix moyen, elle réalise un gain ou une perte.",
 real:"Gains ou pertes déjà encaissés lors de tes ventes (prix de vente moins prix de revient moyen, frais déduits), plus les dividendes reçus.",
 hist:"Score de l'app jour après jour. Les jours passés sont reconstitués à partir des cours de l'époque, avec l'avis actuel des analystes ; ensuite l'app enregistre le vrai score chaque jour.",
-cap:"Valeur totale de toutes les unités en circulation : prix multiplié par le nombre d'unités."};
+cap:"Valeur totale de toutes les unités en circulation : prix multiplié par le nombre d'unités.",
+entry:"Indique si le prix actuel est raisonnable pour acheter, indépendamment de la tendance : écart avec la moyenne 50 jours, RSI, proximité du plus haut, bandes de Bollinger, support, potentiel des analystes et PER. « Cher » ne veut pas dire mauvaise action, mais qu'il vaut souvent mieux attendre un repli."};
 const ii=k=>`<button type="button" class="ii" data-i="${k}" aria-label="Explication : ${esc(GT[k])}">i</button>`;
 function showTip(b){const k=b.dataset.i,t=$('#tip');t.innerHTML=`<b>${esc(GT[k])}</b><p>${esc(GL[k])}</p>`;t.hidden=false;const r=b.getBoundingClientRect(),w=Math.min(320,innerWidth-24);t.style.width=w+'px';
   const x=Math.max(12,Math.min(r.left+r.width/2-w/2,innerWidth-w-12));t.style.left=x+'px';let y=r.bottom+8;const h=t.offsetHeight;if(y+h>innerHeight-12)y=Math.max(12,r.top-h-8);t.style.top=y+'px'}
@@ -636,7 +652,7 @@ function briefFacts(){const F=[],L=store.list.filter(x=>D[x]&&D[x].an),B=x=>`<b>
   const R=store.list.filter(x=>{const r=reinf(x);return r&&r.v==='g'});if(R.length)F.push(['up',`Bon moment pour renforcer : ${R.map(B).join(', ')}`]);
   const A=store.list.filter(x=>{const al=store.alerts[x],q=D[x]&&D[x].quote;return al&&q&&((al.above&&q.c<al.above&&q.c>=al.above*.97)||(al.below&&q.c>al.below&&q.c<=al.below*1.03))});
   if(A.length)F.push(['',`Alertes de prix proches (moins de 3 %) : ${A.map(B).join(', ')}`]);
-  const G=L.filter(x=>D[x].an.score>=70);if(G.length)F.push(['up',`Opportunités dans tes favoris : ${G.map(x=>`${B(x)} ${D[x].an.score}`).join(', ')}`]);
+  const G=L.filter(x=>D[x].an.score>=70);if(G.length)F.push(['up',`Opportunités dans tes favoris : ${G.map(x=>`${B(x)} ${D[x].an.score} (${D[x].an.entry.l.toLowerCase()})`).join(', ')}`]);
   const T=topCand().filter(x=>x.sc>=60).slice(0,3);if(T.length)F.push(['up',`Hors favoris : ${T.map(x=>`${B(x.s)} ${x.sc}`).join(', ')}`]);
   return F}
 function briefFactsC(){const F=[],K=store.clist.map(ck),L=K.filter(x=>D[x]&&D[x].an),B=x=>`<b>${esc(disp(x))}</b>`;
@@ -648,7 +664,7 @@ function briefFactsC(){const F=[],K=store.clist.map(ck),L=K.filter(x=>D[x]&&D[x]
   const w=L.map(x=>[x,D[x].mk&&D[x].mk.ch7]).filter(z=>z[1]!=null);if(w.length)F.push(['',`Sur 7 jours : ${w.map(([x,v])=>`${B(x)} <span class="${cls(v)}">${pct(v/100,1)}</span>`).join(', ')}`]);
   const R=K.filter(x=>{const r=reinf(x);return r&&r.v==='g'});if(R.length)F.push(['up',`Bon moment pour renforcer : ${R.map(B).join(', ')}`]);
   const A=K.filter(x=>{const al=store.alerts[x],q=D[x]&&D[x].quote;return al&&q&&((al.above&&q.c<al.above&&q.c>=al.above*.97)||(al.below&&q.c>al.below&&q.c<=al.below*1.03))});if(A.length)F.push(['',`Alertes de prix proches (moins de 3 %) : ${A.map(B).join(', ')}`]);
-  const G=L.filter(x=>D[x].an.score>=70);if(G.length)F.push(['up',`Opportunités : ${G.map(x=>`${B(x)} ${D[x].an.score}`).join(', ')}`]);
+  const G=L.filter(x=>D[x].an.score>=70);if(G.length)F.push(['up',`Opportunités : ${G.map(x=>`${B(x)} ${D[x].an.score} (${D[x].an.entry.l.toLowerCase()})`).join(', ')}`]);
   return F}
 if(store.brief&&!store.brief.split)delete store.brief;
 const BQ={s:"Fais mon briefing ACTIONS du jour en 5 puces maximum : ce qui a bougé dans mes positions et favoris, les résultats à venir, les positions à renforcer ou à surveiller, et les opportunités. Ne parle pas des cryptos. Termine par « En bref : … ».",
@@ -689,7 +705,8 @@ function drawDetail(live){const el=$('#det');if(!sel||!D[sel]){el.innerHTML='<p 
   const ed=a.ed?frDate(a.ed)+(d.earn&&d.earn.hour==='bmo'?' (avant ouverture)':d.earn&&d.earn.hour==='amc'?' (après clôture)':''):'—';
   if(t==='sum'){
     h+=`<div class="ic${icFull?' full':''}" id="ic"><div class="ich"><b id="icP"></b><span id="icC"></span><small id="icT"></small></div><svg id="cI" height="${icFull?Math.max(240,innerHeight-190):300}" role="img" aria-label="Graphique du cours, glisse le doigt pour lire les valeurs"></svg><div class="rng" role="group" aria-label="Période">${RNG.map(r=>`<button type="button" data-rng="${r}" aria-pressed="${r===icR}">${RL[r]}</button>`).join('')}<button type="button" class="x" id="bFull" aria-label="${icFull?'Réduire':'Agrandir'} le graphique">${icFull?'✕':'⤢'}</button></div></div>
-    <div class="verd ${k}"><div class="sc">${a.score}</div><div><h3>${vt}${ii('score')}</h3><p>${vs}</p></div></div>
+    ${(()=>{const e=a.entry,hot=a.score>=70&&e.v==='r',vt2=hot?'Bonne tendance, mais prix tendu':vt,vs2=hot?`Les signaux sont bons, mais l'action a déjà beaucoup monté : mieux vaut attendre un repli vers la zone d'achat (${usd(a.entryLo)} – ${usd(a.entryHi)}).`:a.score>=70&&e.v==='g'?'Bonne tendance et prix raisonnable : les signaux et le prix vont dans le même sens.':vs;
+      return`<div class="verd ${hot?'o':k}"><div class="sc">${a.score}</div><div><h3>${vt2}${ii('score')}</h3><p>${vs2}</p><div class="ent"><span class="mut" style="font-size:14px">Prix d'entrée${ii('entry')}</span><span class="chip ${e.v}">${e.l}</span></div>${e.why.length?`<ul class="entw">${e.why.slice(0,4).map(([t,x])=>`<li class="${t<0?'m':''}">${esc(x)}</li>`).join('')}</ul>`:''}</div></div>`})()}
     <div class="card"><h3 class="s">Évolution du score${ii('hist')}</h3><svg id="cS" class="chart" height="120" role="img" aria-label="Évolution du score sur 3 mois"></svg><div class="shc" id="shc"></div></div>
     ${rf?`<button type="button" class="rfb ${rf.v}" data-dt="pos"><b>${esc(rf.t)}</b><span>Ma position : ${pct(o&&o.plp)} · voir l'analyse et le calculateur →</span></button>`:''}
     <div class="parts">${P.map(([n,kk,v,mx])=>`<div class="part"><span>${n}${ii(kk)}</span><b>${v}<small class="mut" style="font-size:14px"> / ${mx}</small></b><div class="bar"><i style="width:${v/mx*100}%"></i></div></div>`).join('')}</div>
@@ -747,15 +764,15 @@ function drawDetail(live){const el=$('#det');if(!sel||!D[sel]){el.innerHTML='<p 
 /* ---------- recherche d'opportunités ---------- */
 const UNIV=['AAPL','MSFT','NVDA','AMZN','GOOGL','META','TSLA','AVGO','JPM','V','MA','LLY','UNH','XOM','JNJ','PG','COST','HD','NFLX','AMD','ORCL','CRM','ADBE','KO','PEP','WMT','BAC','CSCO','QCOM','DIS','MCD','NKE','PLTR','UBER','ABBV','MRK','CVX','TMO','INTU','NOW','GS','CAT','GE','IBM','SHOP','ARM','MU','PANW','ANET','SPOT'];
 let scanSt={run:false,done:0,tot:0};
-const rec=x=>{const d=D[x],a=d&&d.an;if(!a)return;store.scanRes=store.scanRes||{};store.scanRes[x]={s:a.score,u:a.up,n:(d.prof&&d.prof.name)||'',p:a.p,t:Date.now()}};
+const rec=x=>{const d=D[x],a=d&&d.an;if(!a)return;store.scanRes=store.scanRes||{};store.scanRes[x]={s:a.score,u:a.up,n:(d.prof&&d.prof.name)||'',p:a.p,e:a.entry.v,el:a.entry.l,t:Date.now()}};
 async function scan(){if(scanSt.run)return;const L=UNIV.filter(x=>!store.list.includes(x));scanSt={run:true,done:0,tot:L.length};drawTop();
   for(const x of L){try{await load(x,false);rec(x)}catch(e){}scanSt.done++;if(scanSt.done%5===0)save();drawTop()}
   scanSt.run=false;store.scanAt=Date.now();save();drawTop()}
 function drawTop(){const el=$('#top3');if(!el)return;const R=store.scanRes||{};
-  const cand=UNIV.filter(x=>!store.list.includes(x)).map(x=>{const d=D[x],a=d&&d.an;if(a)return{s:x,sc:a.score,u:a.up,n:(d.prof&&d.prof.name)||''};const r=R[x];return r?{s:x,sc:r.s,u:r.u,n:r.n}:null}).filter(Boolean).sort((a,b)=>b.sc-a.sc);
+  const cand=UNIV.filter(x=>!store.list.includes(x)).map(x=>{const d=D[x],a=d&&d.an;if(a)return{s:x,sc:a.score,u:a.up,n:(d.prof&&d.prof.name)||'',e:a.entry.v,el:a.entry.l};const r=R[x];return r?{s:x,sc:r.s,u:r.u,n:r.n,e:r.e,el:r.el}:null}).filter(Boolean).sort((a,b)=>b.sc-a.sc);
   const best=cand.filter(x=>x.sc>=60).slice(0,3),good=true,nFree=UNIV.filter(x=>!store.list.includes(x)).length;
   const prog=scanSt.run?`Recherche en cours parmi ${scanSt.tot} grandes actions US : ${scanSt.done}/${scanSt.tot} (quotas gratuits, environ 8 par minute)…`:store.scanAt?`${cand.length} action${cand.length>1?'s':''} hors favoris analysée${cand.length>1?'s':''} sur ${nFree} · dernière recherche à ${hm(store.scanAt)}`:'';
-  el.innerHTML=`<h3>Top opportunités</h3><p class="mut" style="margin-top:-2px">Hors de tes favoris, score d'au moins 60</p>${best.length?(best.length<3&&!scanSt.run&&cand.length>=nFree/2?`<p class="mut">Seulement ${best.length} action${best.length>1?'s':''} au-dessus de 60 aujourd'hui.</p>`:'')+best.map((x,i)=>`<button type="button" class="tp" data-top="${esc(x.s)}"><span class="rk">${i+1}</span><span><b>${esc(x.s)}</b><small>${esc(x.n)}${x.u!=null?' · potentiel '+pct(x.u):''}</small></span><span class="pill ${x.sc>=70?'g':x.sc>=50?'o':''}">${x.sc}</span></button>`).join(''):`<p class="mut">${scanSt.run?'Premiers résultats dans quelques instants…':cand.length>=nFree/2?`Aucune action hors favoris n'atteint 60 pour l'instant (meilleur score : ${cand.length?cand[0].s+' '+cand[0].sc:'—'}). Le marché n'offre pas d'opportunité nette aujourd'hui selon les critères de l'app.`:'Lance la recherche pour découvrir des actions intéressantes hors de tes favoris.'}</p>`}
+  el.innerHTML=`<h3>Top opportunités</h3><p class="mut" style="margin-top:-2px">Hors de tes favoris, score d'au moins 60</p>${best.length?(best.length<3&&!scanSt.run&&cand.length>=nFree/2?`<p class="mut">Seulement ${best.length} action${best.length>1?'s':''} au-dessus de 60 aujourd'hui.</p>`:'')+best.map((x,i)=>`<button type="button" class="tp" data-top="${esc(x.s)}"><span class="rk">${i+1}</span><span><b>${esc(x.s)}</b><small>${esc(x.n)}${x.u!=null?' · potentiel '+pct(x.u):''}</small></span><span class="pw"><span class="pill ${x.sc>=70?'g':x.sc>=50?'o':''}">${x.sc}</span>${x.el?`<small class="pe ${x.e}">${x.el.toLowerCase()}</small>`:''}</span></button>`).join(''):`<p class="mut">${scanSt.run?'Premiers résultats dans quelques instants…':cand.length>=nFree/2?`Aucune action hors favoris n'atteint 60 pour l'instant (meilleur score : ${cand.length?cand[0].s+' '+cand[0].sc:'—'}). Le marché n'offre pas d'opportunité nette aujourd'hui selon les critères de l'app.`:'Lance la recherche pour découvrir des actions intéressantes hors de tes favoris.'}</p>`}
   <p class="mut">${esc(prog)}</p>${scanSt.run?'':`<button type="button" id="bScan">${store.scanAt?'Relancer la recherche':'Chercher 3 opportunités hors favoris'}</button>`}<p class="mut">Touche une action pour voir son analyse et l'ajouter à tes favoris. Classement automatique, pas un conseil d'investissement.</p>`}
 $('#pf').addEventListener('click',e=>{const b=e.target.closest('[data-top]');if(!b)return;sel=b.dataset.top;drawList();drawDetail();$('#det').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 $('#top3').addEventListener('click',e=>{if(e.target.closest('#bScan')){scan();return}const b=e.target.closest('[data-top]');if(!b)return;sel=b.dataset.top;if(!D[sel]||!D[sel].an)load(sel,false);drawList();drawDetail();if(innerWidth<=860)$('#det').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
@@ -834,6 +851,7 @@ function ctxStock(x,cm){const d=D[x];if(!d)return`${disp(x)} : pas de données.`
   L.push(`### ${disp(x)}${d.cx?' (cryptomonnaie)':''} — ${(d.prof&&d.prof.name)||''}${d.prof&&d.prof.sector?' ('+d.prof.sector+')':''}`);
   if(q)L.push(`Cours ${usd(q.c)}, variation du jour ${pct(q.pc?q.c/q.pc-1:null,2)}`);
   if(a){L.push(`Score d'opportunité de l'app ${a.score}/100 (${verdict(a.score)[1]}) : tendance ${a.T}/30, élan ${a.M}/25, analystes ${a.A}/30, projection ${a.F}/15`);
+    L.push(`Prix d'entrée selon l'app : ${a.entry.l} (${a.entry.why.map(z=>z[1]).join(' ; ')||'aucun signal particulier'})`);
     L.push(`RSI14 ${fmt(last(a.r),1)} ; histogramme MACD ${fmt(last(a.hist),3)} ; moyenne 50 j ${usd(last(a.s50))} ; moyenne 200 j ${usd(last(a.s200))}`);
     L.push(`Support 60 j ${usd(a.sup)}, résistance 60 j ${usd(a.res)}, plus bas/haut 52 semaines ${usd(a.lo52)} / ${usd(a.hi52)}, ATR14 ${usd(a.A14)}, volatilité annualisée ${fmt(a.vol*Math.sqrt(252)*100,0)} %`);
     L.push(`Projection statistique à 1 mois ${usd(a.fc[20].mid)} (zone à 90 % : ${usd(a.fc[20].lo)} à ${usd(a.fc[20].hi)}, régularité R² ${fmt(a.r2,2)})`);
@@ -849,7 +867,7 @@ function ctxStock(x,cm){const d=D[x];if(!d)return`${disp(x)} : pas de données.`
 function ctxCrypto(){const K=store.clist.map(ck),P=K.map(plOf).filter(Boolean),v=P.reduce((x,o)=>x+o.v,0),c=P.reduce((x,o)=>x+o.cost,0);
   return`CRYPTOS DE L'UTILISATEUR (indice Fear & Greed ${FNG?FNG.v+' : '+fgLab(FNG.v):'—'}) :\n${K.map(x=>ctxStock(x,true)).join('\n\n')}\n\nPORTEFEUILLE CRYPTO : ${P.length?`${P.length} positions, valeur ${usd(v)}, résultat ${sgn(v-c)} (${pct(c?v/c-1:null)}), réalisé ${sgn(realOf(K))}`:'aucune position saisie'}`}
 function ctxAll(noC){const rows=store.list.map(x=>{const d=D[x]||{},a=d.an,q=d.quote,o=plOf(x),rf=reinf(x);
-    return`- ${x} (${(d.prof&&d.prof.name)||''}) : cours ${q?usd(q.c):'—'}, jour ${pct(q&&q.pc?q.c/q.pc-1:null,2)}, score ${a?a.score:'—'}/100, potentiel analystes ${pct(a&&a.up)}, RSI ${a?fmt(a.r[a.r.length-1],0):'—'}${o?`, POSITION ${dec(store.pos[x].q)} actions à ${usd(store.pos[x].p)} → ${pct(o.plp)} (${sgn(o.pl)})`:''}${rf?`, renforcement : ${rf.t}`:''}${a&&a.dE!=null&&a.dE>=0&&a.dE<=10?`, résultats le ${frDate(a.ed)}`:''}`});
+    return`- ${x} (${(d.prof&&d.prof.name)||''}) : cours ${q?usd(q.c):'—'}, jour ${pct(q&&q.pc?q.c/q.pc-1:null,2)}, score ${a?a.score:'—'}/100${a?' ('+a.entry.l.toLowerCase()+')':''}, potentiel analystes ${pct(a&&a.up)}, RSI ${a?fmt(a.r[a.r.length-1],0):'—'}${o?`, POSITION ${dec(store.pos[x].q)} actions à ${usd(store.pos[x].p)} → ${pct(o.plp)} (${sgn(o.pl)})`:''}${rf?`, renforcement : ${rf.t}`:''}${a&&a.dE!=null&&a.dE>=0&&a.dE<=10?`, résultats le ${frDate(a.ed)}`:''}`});
   const P=store.list.map(plOf).filter(Boolean),v=P.reduce((x,o)=>x+o.v,0),c=P.reduce((x,o)=>x+o.cost,0);
   const top=[...new Set([...store.list,...UNIV])].filter(x=>D[x]&&D[x].an).sort((x,y)=>D[y].an.score-D[x].an.score).slice(0,6).map(x=>`${x} ${D[x].an.score}/100${store.list.includes(x)?'':' (hors favoris)'}`);
   const crow=store.clist.map(ck).map(x=>{const d=D[x]||{},a=d.an,q=d.quote,o=plOf(x);return`- ${disp(x)} : cours ${q?usd(q.c):'—'}, 24 h ${pct(q&&q.pc?q.c/q.pc-1:null,2)}, score ${a?a.score:'—'}/100${o?`, POSITION ${dec(store.pos[x].q)} à ${usd(store.pos[x].p)} → ${pct(o.plp)}`:''}`});
