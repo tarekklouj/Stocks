@@ -104,7 +104,10 @@ body.vc .vs{display:none!important}body:not(.vc) .vcx{display:none!important}
 .kf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:700px){.kf{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kf div{background:var(--card);border-radius:14px;padding:12px 14px}.kf span{display:block;font-size:13px;color:var(--mut)}.kf b{font-size:18px;font-variant-numeric:tabular-nums}
 .rfb{display:grid;gap:2px;text-align:left;width:100%;padding:12px 16px;border-radius:14px;background:var(--card);border:0;border-left:5px solid var(--mut)}.rfb.g{border-color:var(--up)}.rfb.o{border-color:var(--warn)}.rfb.r{border-color:var(--dn)}.rfb span{font-size:13px;color:var(--mut)}
-.card{background:var(--card);border-radius:16px;padding:16px}.card table td{border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+.card{background:var(--card);border-radius:16px;padding:16px}
+.about .abh{display:flex;gap:12px;align-items:center}.about img{width:40px;height:40px;border-radius:10px;background:#fff;object-fit:contain;flex:none}.about .abh b{font-size:17px;display:block}.about .abh small{color:var(--mut);font-size:13px}
+.about p{margin:10px 0;font-size:15px;line-height:1.5}.abc{display:flex;flex-wrap:wrap;gap:6px}.abc span{background:var(--bg);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600}.abc small{display:block;font-size:11px;color:var(--mut);font-weight:500}
+.about a{display:inline-block;margin-top:10px;color:var(--acc);font-weight:600;font-size:14px;text-decoration:none}.card table td{border-color:color-mix(in srgb,var(--line) 70%,transparent)}
 .card .sigs li{background:var(--bg)}
 #pf{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:12px;display:none}
 #pf b{font-size:24px;display:block;font-variant-numeric:tabular-nums}#pf span{font-size:14px}
@@ -137,7 +140,7 @@ body.vc .vs{display:none!important}body:not(.vc) .vcx{display:none!important}
   <div id="fng" class="vcx"></div>
   <h3 class="sec vs">Mes favoris</h3>
   <h3 class="sec vcx">Mes cryptos</h3>
-  <div class="vs"><form id="fAdd"><input id="iAdd" placeholder="Ticker ou nom (ex. ORCL, Oracle)" aria-label="Ticker ou nom à ajouter" maxlength="30" autocomplete="off"><button type="submit">Ajouter</button></form></div>
+  <div class="vs"><form id="fAdd"><input id="iAdd" placeholder="Action ou ETF (ex. ORCL, Oracle, VOO)" aria-label="Ticker ou nom à ajouter" maxlength="30" autocomplete="off"><button type="submit">Ajouter</button></form></div>
   <form id="fAddC" class="vcx"><select id="sAddC" aria-label="Crypto à ajouter"></select><button type="submit">Ajouter</button></form>
   <div class="tools"><label for="sSort" class="mut">Trier par</label><select id="sSort"><option value="score">Score d'opportunité</option><option value="chg">Variation du jour</option><option value="up">Potentiel analystes</option><option value="pl">Mes gains</option><option value="name">Ticker</option></select></div>
   <div id="list" class="vs"></div>
@@ -366,17 +369,19 @@ function net(ok){if(ok){store.lastOk=Date.now();if(offline){offline=false;status
 const dtf=t=>t?new Date(t).toLocaleString('fr-BE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
 async function getJSON(u){let r;try{r=await fetch(u)}catch(e){net(false);throw new Error('hors connexion')}net(true);if(r.status===429)throw new Error('quota dépassé');if(r.status===401||r.status===403)throw new Error('clé refusée');if(r.status===402)throw new Error('réservé aux offres payantes');if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
 const E=encodeURIComponent,fk=()=>E(store.keys.fh);
-async function tdSeries(s){const j=await getJSON(`https://api.twelvedata.com/time_series?symbol=${E(s)}&interval=1day&outputsize=320&apikey=${E(store.keys.td)}`);if(j.status==='error'||!j.values)throw new Error('Twelve Data : '+(j.message||'pas de données'));return j.values.map(v=>({t:v.datetime.slice(0,10),o:+v.open,h:+v.high,l:+v.low,c:+v.close,v:+v.volume})).reverse()}
+const TDT={};
+async function tdSeries(s){const j=await getJSON(`https://api.twelvedata.com/time_series?symbol=${E(s)}&interval=1day&outputsize=320&apikey=${E(store.keys.td)}`);if(j.status==='error'||!j.values)throw new Error('Twelve Data : '+(j.message||'pas de données'));TDT[s]=(j.meta&&j.meta.type)||'';return j.values.map(v=>({t:v.datetime.slice(0,10),o:+v.open,h:+v.high,l:+v.low,c:+v.close,v:+v.volume})).reverse()}
 async function fhQuote(s){const j=await getJSON(`https://finnhub.io/api/v1/quote?symbol=${E(s)}&token=${fk()}`);if(!j||!j.c)throw new Error('Finnhub : symbole inconnu');return j}
-async function fhSearch(q){const j=await getJSON(`https://finnhub.io/api/v1/search?q=${E(q)}&exchange=US&token=${fk()}`);const r=(j&&j.result||[]).filter(x=>x.symbol&&!/[.:]/.test(x.symbol)&&(!x.type||/common|adr/i.test(x.type)));const Q=q.toUpperCase();return r.find(x=>x.symbol===Q)||r.find(x=>(x.description||'').toUpperCase().startsWith(Q))||r[0]||null}
-async function fhProfile(s){const j=await getJSON(`https://finnhub.io/api/v1/stock/profile2?symbol=${E(s)}&token=${fk()}`);return j&&j.name?{name:j.name,sector:j.finnhubIndustry}:null}
+async function fhSearch(q){const j=await getJSON(`https://finnhub.io/api/v1/search?q=${E(q)}&exchange=US&token=${fk()}`);const r=(j&&j.result||[]).filter(x=>x.symbol&&!/[.:]/.test(x.symbol)&&(!x.type||/common|adr|etp|etf/i.test(x.type)));const Q=q.toUpperCase();return r.find(x=>x.symbol===Q)||r.find(x=>(x.description||'').toUpperCase().startsWith(Q))||r[0]||null}
+async function fhProfile(s){const j=await getJSON(`https://finnhub.io/api/v1/stock/profile2?symbol=${E(s)}&token=${fk()}`);return j&&j.name?{name:j.name,sector:j.finnhubIndustry,country:j.country||'',exch:j.exchange||'',ipo:j.ipo||'',mcap:+j.marketCapitalization||null,web:j.weburl||'',logo:j.logo||''}:null}
+async function fmpProfile(s){const j=await getJSON(`https://financialmodelingprep.com/stable/profile?symbol=${E(s)}&apikey=${E(store.keys.fmp)}`);const r=Array.isArray(j)?j[0]:null;if(!r)return{};return{name:r.companyName||'',desc:r.description||'',ceo:r.ceo||'',emp:+r.fullTimeEmployees||null,ind:r.industry||'',sec:r.sector||'',web:r.website||'',ipo:r.ipoDate||'',etf:!!r.isEtf,country:r.country||'',logo:r.image||''}}
 async function fhMetric(s){const j=await getJSON(`https://finnhub.io/api/v1/stock/metric?symbol=${E(s)}&metric=all&token=${fk()}`);const m=j&&j.metric||{};const n=v=>isFinite(+v)&&v!==null?+v:null;return{pe:n(m.peTTM??m.peBasicExclExtraTTM),div:n(m.currentDividendYieldTTM??m.dividendYieldIndicatedAnnual),beta:n(m.beta)}}
 async function fhRec(s){const j=await getJSON(`https://finnhub.io/api/v1/stock/recommendation?symbol=${E(s)}&token=${fk()}`);const r=Array.isArray(j)&&j[0];return r?{sb:r.strongBuy,b:r.buy,h:r.hold,s:r.sell,ss:r.strongSell,period:r.period}:null}
 async function fhNews(s){const t=new Date(),f=new Date(Date.now()-7*864e5);const j=await getJSON(`https://finnhub.io/api/v1/company-news?symbol=${E(s)}&from=${ymd(f)}&to=${ymd(t)}&token=${fk()}`);return(Array.isArray(j)?j:[]).filter(n=>n.headline&&/^https?:\/\//.test(n.url||'')).slice(0,6).map(n=>({h:n.headline,u:n.url,src:n.source,t:n.datetime}))}
 async function fhEarn(s){const f=new Date(),t=new Date(Date.now()+90*864e5);const j=await getJSON(`https://finnhub.io/api/v1/calendar/earnings?from=${ymd(f)}&to=${ymd(t)}&symbol=${E(s)}&token=${fk()}`);const L=(j&&j.earningsCalendar||[]).filter(x=>x.date>=today()).sort((a,b)=>a.date<b.date?-1:1);return L[0]?{date:L[0].date,hour:L[0].hour,eps:L[0].epsEstimate}:{date:null}}
 async function fmpTarget(s){const j=await getJSON(`https://financialmodelingprep.com/stable/price-target-consensus?symbol=${E(s)}&apikey=${E(store.keys.fmp)}`);const r=Array.isArray(j)?j[0]:null;if(!r){const m=j&&(j['Error Message']||j.error||j.message);if(m)throw new Error(/limit/i.test(m)?'quota du jour atteint':/premium|subscription|upgrade|plan/i.test(m)?'réservé aux offres payantes':String(m).slice(0,120));return null}return r.targetConsensus?{target:+r.targetConsensus,hi:+r.targetHigh||null,lo:+r.targetLow||null}:null}
 async function avOv(s){const j=await getJSON(`https://www.alphavantage.co/query?function=OVERVIEW&symbol=${E(s)}&apikey=${E(store.keys.av)}`);if(j.Note||j.Information)throw new Error('Alpha Vantage : quota du jour atteint');if(!j.Symbol)return null;const n=k=>{const v=parseFloat(j[k]);return isFinite(v)?v:null};return{name:j.Name,sector:j.Sector,target:n('AnalystTargetPrice'),sb:n('AnalystRatingStrongBuy')||0,b:n('AnalystRatingBuy')||0,h:n('AnalystRatingHold')||0,s:n('AnalystRatingSell')||0,ss:n('AnalystRatingStrongSell')||0,pe:n('PERatio')}}
-async function resolveTicker(q){if(demo())return{symbol:q.toUpperCase()};try{const r=await qFH(()=>fhSearch(q));return r?{symbol:r.symbol,name:r.description}:null}catch(e){return null}}
+async function resolveTicker(q){if(demo())return{symbol:q.toUpperCase()};try{const r=await qFH(()=>fhSearch(q));return r?{symbol:r.symbol,name:r.description,type:r.type||''}:null}catch(e){return null}}
 
 /* ---------- démo ---------- */
 function rng(x){return()=>{x=(x*1664525+1013904223)%4294967296;return x/4294967296}}
@@ -401,11 +406,15 @@ async function load(s,force){
   if(!d.quote){d.err=offline?'Hors connexion : pas encore de données enregistrées pour cette action':errs.join(' · ');d.loading=false;d.an=null;draw();return}
   const get=async(k,ms,q,fn)=>{if(old(k,ms)){try{const v=await q(fn);if(v!=null){c[k]=v;c[k+'At']=Date.now()}}catch(e){if(k==='candles')errs.push(e.message)}}return c[k]};
   d.rec=await get('rec',3*3600e3,qFH,()=>fhRec(s));
+  if(c.prof&&!('country' in c.prof)&&c.prof.sector!=='ETF')c.profAt=0;
   d.prof=await get('prof',7*864e5,qFH,()=>fhProfile(s));
+  if(!d.prof&&!c.profS){c.profS=1;const r=await resolveTicker(s);if(r&&r.symbol===s){c.prof=d.prof={name:r.name||s,sector:/etp|etf/i.test(r.type)?'ETF':'',etf:/etp|etf/i.test(r.type)};c.profAt=Date.now()}}
   d.earn=await get('earn',12*3600e3,qFH,()=>fhEarn(s));
   d.news=await get('news',30*60e3,qFH,()=>fhNews(s));
   d.met=await get('met',24*3600e3,qFH,()=>fhMetric(s));
-  d.candles=await get('candles',6*3600e3,qTD,()=>tdSeries(s));
+  d.candles=await get('candles',6*3600e3,qTD,()=>tdSeries(s));if(TDT[s]!=null)c.ttype=TDT[s];
+  if(store.keys.fmp&&!store.fmpPaid&&isFav(s)&&(!c.fp||now-(c.fpAt||0)>30*864e5)){try{const f=await qFMP(()=>fmpProfile(s));if(f){c.fp=f;c.fpAt=Date.now()}}catch(e){}}
+  d.fp=c.fp;d.etf=/etf|fund|etp/i.test(c.ttype||'')||!!(c.fp&&c.fp.etf)||!!(d.prof&&d.prof.etf)||!!(store.etfs&&store.etfs[s]);
   if(store.keys.fmp&&!store.fmpPaid&&store.fmpFull!==today()&&(!c.tg||now-(c.tgAt||0)>24*3600e3)){try{const t=await qFMP(()=>fmpTarget(s));if(t){c.tg=t;c.tgAt=Date.now();store.fmpSt='OK, objectifs reçus ('+hm(Date.now())+')'}else store.fmpSt='OK, mais pas d\'objectif pour '+s}catch(e){store.fmpSt=e.message;if(/payant|refus/.test(e.message))store.fmpPaid=true;else store.fmpFull=today()}}
   d.tg=c.tg;
   if(store.keys.av&&store.avFull!==today()&&!d.tg&&(!c.ov||now-(c.ovAt||0)>24*3600e3)){try{const o=await qAV(()=>avOv(s));if(o){c.ov=o;c.ovAt=Date.now();store.avSt='OK ('+hm(Date.now())+')'}}catch(e){store.avSt=e.message.replace('Alpha Vantage : ','');if(/quota/.test(e.message))store.avFull=today()}}
@@ -435,7 +444,7 @@ async function loadC(x,force){const k=ck(x),d=D[k]||(D[k]={});d.cx=true;d.sym=x;
     if(!d.live||Date.now()-d.live>60e3){d.quote={c:m.current_price,pc:m.current_price/(1+(d.mk.ch24||0)/100),t:Math.floor(Date.now()/1000)};c.q=d.quote}}
   else{d.mk=d.mk||c.mk;if(!d.quote&&c.q)d.quote=c.q;if(!d.quote&&d.candles&&d.candles.length>1){const L=d.candles;d.quote={c:L[L.length-1].c,pc:L[L.length-2].c}}}
   d.news=await getCNews(x);save();d.loading=false;analyse(k);draw()}
-function prime(){if(demo())return;for(const x of store.clist){const k=ck(x),c=store.cache[k];if(!c)continue;const d=D[k]||(D[k]={});Object.assign(d,{cx:true,sym:x,prof:{name:CN[x]||x,sector:'Cryptomonnaie'},quote:c.q,candles:c.candles,mk:c.mk});analyse(k)}for(const s of store.list){const c=store.cache[s];if(!c)continue;const d=D[s]||(D[s]={});Object.assign(d,{met:c.met,quote:c.q,rec:c.rec,prof:c.prof,earn:c.earn,news:c.news,candles:c.candles,tg:c.tg,ov:c.ov});analyse(s)}}
+function prime(){if(demo())return;for(const x of store.clist){const k=ck(x),c=store.cache[k];if(!c)continue;const d=D[k]||(D[k]={});Object.assign(d,{cx:true,sym:x,prof:{name:CN[x]||x,sector:'Cryptomonnaie'},quote:c.q,candles:c.candles,mk:c.mk});analyse(k)}for(const s of store.list){const c=store.cache[s];if(!c)continue;const d=D[s]||(D[s]={});Object.assign(d,{fp:c.fp,etf:/etf|fund|etp/i.test(c.ttype||'')||!!(c.fp&&c.fp.etf)||!!(c.prof&&c.prof.etf),met:c.met,quote:c.q,rec:c.rec,prof:c.prof,earn:c.earn,news:c.news,candles:c.candles,tg:c.tg,ov:c.ov});analyse(s)}}
 
 /* ---------- temps réel ---------- */
 let ws=null,wsOk=false,lastTick=0;
@@ -511,7 +520,10 @@ function calcAn(d,cs){
   if(p<bl[i])S.push([1,'Cours sous la bande de Bollinger basse : excès de baisse']);if(p>bu[i])S.push([-1,'Cours au-dessus de la bande de Bollinger haute : excès de hausse']);
   if(p<=sup*1.03)S.push([1,`Proche du support à 60 jours (${usd(sup)})`]);if(p>=res*.98)S.push([0,`Proche de la résistance à 60 jours (${usd(res)})`]);
   if(vRel&&vRel>=1.8)S.push([cs[i].c>=cs[i-1].c?1:-1,`Volume ${fmt(vRel,1)}× supérieur à la moyenne : mouvement soutenu par les acheteurs${cs[i].c>=cs[i-1].c?'':' — ici des vendeurs'}`]);
-  if(d.cx){const ath=(d.mk&&d.mk.ath)||hi52,dd=p/ath-1,fg=FNG&&FNG.v;
+  if(d.etf&&!d.cx){const dd=p/hi52-1,y1=n>252?p/c[n-253]-1:null;
+    A+=dd<=-.15?15:dd<=-.08?11:dd<=-.03?7:4;S.push([dd<=-.08?1:0,dd<=-.03?`ETF à ${pct(dd,0)} de son plus haut sur 52 semaines : repli`:'ETF proche de son plus haut sur 52 semaines']);
+    if(y1!=null){A+=y1>.15?15:y1>.05?11:y1>0?7:3;S.push([y1>.05?1:y1<0?-1:0,`Performance sur 1 an : ${pct(y1)}`])}else A+=7}
+  else if(d.cx){const ath=(d.mk&&d.mk.ath)||hi52,dd=p/ath-1,fg=FNG&&FNG.v;
     A+=dd<=-.6?15:dd<=-.4?12:dd<=-.2?8:dd<=-.05?5:2;S.push([dd<=-.4?1:0,`À ${pct(dd,0)} de son plus haut historique (${usd(ath)})`]);
     if(fg!=null){A+=fg<=25?15:fg<=45?11:fg<=55?8:fg<=75?4:0;S.push([fg<=45?1:fg>75?-1:0,`Indice Fear & Greed ${fg} (${fgLab(fg)}) : ${fg<=25?'peur extrême, historiquement souvent une zone d\'achat':fg>75?'avidité extrême, prudence':'sentiment modéré'}`])}else A+=7}
   else{
@@ -594,14 +606,14 @@ function drawList(flash){
   const R=(keys,el)=>{const L=[...keys].sort(k==='name'?(a,b)=>a<b?-1:1:(a,b)=>val(b)-val(a));
   el.innerHTML=L.length?L.map(s=>{const d=D[s]||{},q=d.quote,ch=q&&q.pc?q.c/q.pc-1:null,sc=d.an?d.an.score:null,kk=sc==null?'':sc>=70?'g':sc>=50?'o':'',o=plOf(s),dE=d.an?d.an.dE:null,al=store.alerts[s];
     const sub=d.loading&&!d.an?'chargement…':d.err&&!d.an?'erreur':o?`<span class="${cls(o.pl)}">${pct(o.plp)}</span> sur ma position`:esc((d.prof&&d.prof.name)||(d.ov&&d.ov.name)||'');
-    return`<button type="button" class="row${flash&&flash.includes(s)?' flash':''}" data-s="${esc(s)}" aria-current="${s===sel}"><span><b>${esc(disp(s))}${dE!=null&&dE>=0&&dE<=7?`<span class="tag e">résultats ${dE===0?'auj.':'J-'+dE}</span>`:''}${(()=>{const r=reinf(s);return r&&r.v==='g'?'<span class="tag g">renforcer</span>':''})()}${al&&(al.above||al.below)?'<span class="tag a">alerte</span>':''}</b><small>${sub}</small></span>${spk(d.an)}<span class="px">${q?usd(q.c):'—'}<small class="${cls(ch)}">${pct(ch,2)}</small></span><span class="pw"><span class="pill ${kk}" title="Score d'opportunité">${sc??'…'}</span>${d.an?`<small class="pe ${d.an.entry.v}" title="Prix d'entrée">${d.an.entry.l.toLowerCase()}</small>`:''}</span></button>`}).join(''):'<p class="mut">Aucune action pour l\'instant.</p>'};
+    return`<button type="button" class="row${flash&&flash.includes(s)?' flash':''}" data-s="${esc(s)}" aria-current="${s===sel}"><span><b>${esc(disp(s))}${d.etf?'<span class="tag">ETF</span>':''}${dE!=null&&dE>=0&&dE<=7?`<span class="tag e">résultats ${dE===0?'auj.':'J-'+dE}</span>`:''}${(()=>{const r=reinf(s);return r&&r.v==='g'?'<span class="tag g">renforcer</span>':''})()}${al&&(al.above||al.below)?'<span class="tag a">alerte</span>':''}</b><small>${sub}</small></span>${spk(d.an)}<span class="px">${q?usd(q.c):'—'}<small class="${cls(ch)}">${pct(ch,2)}</small></span><span class="pw"><span class="pill ${kk}" title="Score d'opportunité">${sc??'…'}</span>${d.an?`<small class="pe ${d.an.entry.v}" title="Prix d'entrée">${d.an.entry.l.toLowerCase()}</small>`:''}</span></button>`}).join(''):'<p class="mut">Aucune action pour l\'instant.</p>'};
   R(store.list,$('#list'));R(store.clist.map(ck),$('#clist'))}
 function applyView(){const v=store.set.view==='c'?'c':'s';document.body.classList.toggle('vc',v==='c');for(const b of document.querySelectorAll('.vw [data-v]'))b.setAttribute('aria-selected',b.dataset.v===v)}
 function draw(){applyView();drawBrief();drawTop();drawPf();drawList();drawCal();drawDetail();status()}
 
 let detPending=false,txK='b';
 $('#det').addEventListener('focusout',()=>setTimeout(()=>{const ae=document.activeElement,el=$('#det');if(detPending&&!(ae&&el.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))drawDetail()},300));
-const GT={score:"Score d'opportunité",tendance:'Tendance',elan:'Élan',analystes:'Analystes',projection:'Projection à 1 mois',rsi:'RSI',macd:'MACD',mm:'Moyennes mobiles 50 et 200 jours',boll:'Bandes de Bollinger',sr:'Support et résistance',h52:'Plus bas et plus haut sur 52 semaines',atr:'ATR',vol:'Volatilité annualisée',zone:"Zone d'achat indicative",stop:'Stop indicatif',rr:'Rapport gain/risque',tgt:'Objectif de cours',pot:'Potentiel',cons:'Consensus des analystes',per:'PER',div:'Rendement du dividende',beta:'Bêta',earn:'Résultats trimestriels',renf:'Renforcer ma position',fng:'Indice Fear & Greed',sent:'Sentiment',ath:'Plus haut historique',pru:'Prix de revient moyen',real:'Plus-values réalisées',hist:'Évolution du score',cap:'Capitalisation',entry:"Prix d'entrée"};
+const GT={score:"Score d'opportunité",tendance:'Tendance',elan:'Élan',analystes:'Analystes',projection:'Projection à 1 mois',rsi:'RSI',macd:'MACD',mm:'Moyennes mobiles 50 et 200 jours',boll:'Bandes de Bollinger',sr:'Support et résistance',h52:'Plus bas et plus haut sur 52 semaines',atr:'ATR',vol:'Volatilité annualisée',zone:"Zone d'achat indicative",stop:'Stop indicatif',rr:'Rapport gain/risque',tgt:'Objectif de cours',pot:'Potentiel',cons:'Consensus des analystes',per:'PER',div:'Rendement du dividende',beta:'Bêta',earn:'Résultats trimestriels',renf:'Renforcer ma position',fng:'Indice Fear & Greed',sent:'Sentiment',ath:'Plus haut historique',pru:'Prix de revient moyen',real:'Plus-values réalisées',hist:'Évolution du score',cap:'Capitalisation',lt:'Long terme (ETF)',etf:'ETF',entry:"Prix d'entrée"};
 const GL={score:"Note de 0 à 100 calculée par l'app : tendance (30 points), élan (25), analystes (30) et projection (15). À partir de 70 : opportunité intéressante. De 50 à 69 : à surveiller.",
 tendance:"Direction de fond du cours, d'après les moyennes 50 et 200 jours. Un cours au-dessus de ses moyennes indique une tendance haussière.",
 elan:"Force du mouvement récent, mesurée avec le RSI et le MACD.",
@@ -633,6 +645,8 @@ pru:"Prix moyen payé par action ou par crypto, frais d'achat compris. Une vente
 real:"Gains ou pertes déjà encaissés lors de tes ventes (prix de vente moins prix de revient moyen, frais déduits), plus les dividendes reçus.",
 hist:"Score de l'app jour après jour. Les jours passés sont reconstitués à partir des cours de l'époque, avec l'avis actuel des analystes ; ensuite l'app enregistre le vrai score chaque jour.",
 cap:"Valeur totale de toutes les unités en circulation : prix multiplié par le nombre d'unités.",
+lt:"Pour un ETF, il n'y a pas d'analystes : l'app note le repli depuis le plus haut sur 52 semaines (un repli peut être une occasion) et la performance sur 1 an.",
+etf:"Fonds coté en bourse qui détient un panier d'actions (par exemple les 500 plus grandes entreprises US pour VOO). Il permet de diversifier en une seule ligne.",
 entry:"Indique si le prix actuel est raisonnable pour acheter, indépendamment de la tendance : écart avec la moyenne 50 jours, RSI, proximité du plus haut, bandes de Bollinger, support, potentiel des analystes et PER. « Cher » ne veut pas dire mauvaise action, mais qu'il vaut souvent mieux attendre un repli."};
 const ii=k=>`<button type="button" class="ii" data-i="${k}" aria-label="Explication : ${esc(GT[k])}">i</button>`;
 function showTip(b){const k=b.dataset.i,t=$('#tip');t.innerHTML=`<b>${esc(GT[k])}</b><p>${esc(GL[k])}</p>`;t.hidden=false;const r=b.getBoundingClientRect(),w=Math.min(320,innerWidth-24);t.style.width=w+'px';
@@ -687,6 +701,19 @@ function drawCal(){const el=$('#cal');if(!el)return;const L=store.list.filter(x=
   el.innerHTML=`<h3>Résultats à venir${ii('earn')}</h3><p class="mut">Tes favoris, sur les 14 prochains jours</p>${L.length?Object.keys(g).map(dt=>{const n=daysTo(dt);return`<div class="cd"><b>${n===0?"Aujourd'hui":n===1?'Demain':frDay(dt)}</b>${g[dt].map(x=>{const d=D[x],hr=d.earn&&d.earn.hour;return`<button type="button" class="ce" data-top="${esc(x)}"><span><b>${esc(x)}</b> <small>${esc((d.prof&&d.prof.name)||'')}</small></span><small>${hr==='bmo'?'avant ouverture':hr==='amc'?'après clôture':''}${store.pos[x]?' · ma position':''}</small></button>`}).join('')}</div>`}).join(''):'<p class="mut">Aucun résultat prévu dans les 14 prochains jours pour tes favoris.</p>'}`}
 $('#cal').addEventListener('click',e=>{const b=e.target.closest('[data-top]');if(!b)return;sel=b.dataset.top;drawList();drawDetail();$('#det').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 
+/* ---------- à propos de l'entreprise ---------- */
+const descBusy={};
+async function descFR(k){const d=D[k],fp=d&&d.fp;if(!fp||!fp.desc||descBusy[k]||!(store.keys.gem||store.keys.groq)||offline||demo())return;store.desc=store.desc||{};if(store.desc[k])return;descBusy[k]=true;
+  try{const r=await askAI('desc',[{r:'user',txt:`Résume en français, en 2 phrases simples (45 mots maximum), ce que fait ${d.etf?'cet ETF':'cette entreprise'} (${disp(k)}), sans chiffres boursiers :\n\n${fp.desc.slice(0,1500)}`}]);store.desc[k]=r.t.replace(/^#+\s*/,'').trim();save();if(sel===k&&(store.set.dtab||'sum')==='sum')drawDetail()}catch(e){}descBusy[k]=false}
+const SECFR={'Technology':'Technologie','Healthcare':'Santé','Health Care':'Santé','Financial Services':'Services financiers','Consumer Cyclical':'Consommation cyclique','Consumer Defensive':'Consommation de base','Communication Services':'Communication','Industrials':'Industrie','Energy':'Énergie','Utilities':'Services publics','Real Estate':'Immobilier','Basic Materials':'Matériaux','Semiconductors':'Semi-conducteurs','Media':'Médias','Retail':'Distribution','Banking':'Banque','Pharmaceuticals':'Pharmacie','Automobiles':'Automobile','Biotechnology':'Biotechnologie','Insurance':'Assurance','Aerospace & Defense':'Aéronautique et défense','Software':'Logiciels','Consumer Electronics':'Électronique grand public','Internet Content & Information':'Internet et contenus','Software - Infrastructure':'Logiciels d\'infrastructure','Software - Application':'Logiciels applicatifs','Auto Manufacturers':'Constructeurs automobiles','Banks - Diversified':'Banques diversifiées','Drug Manufacturers - General':'Laboratoires pharmaceutiques','Internet Retail':'Commerce en ligne','Entertainment':'Divertissement','Oil & Gas Integrated':'Pétrole et gaz','Credit Services':'Services de crédit','Utilities - Renewable':'Énergies renouvelables','Utilities - Regulated Electric':'Électricité'};
+const frS=x=>SECFR[x]||x;
+function aboutCard(k){const d=D[k];if(!d||d.cx)return'';const pf=d.prof||{},fp=d.fp||{},nm=fp.name||pf.name||disp(k),logo=fp.logo||pf.logo,ind=frS(fp.ind||pf.sector||''),sec=fp.sec&&frS(fp.sec)!==ind?frS(fp.sec):'',fr=store.desc&&store.desc[k];
+  if(!fr&&fp.desc)descFR(k);
+  const txt=fr?esc(fr):fp.desc?esc(fp.desc.length>240?fp.desc.slice(0,240).replace(/\s+\S*$/,'')+'…':fp.desc)+(store.keys.gem||store.keys.groq?' <span class="mut">(traduction en cours…)</span>':' <span class="mut">(en anglais)</span>'):d.etf?'Fonds coté en bourse (ETF).':!store.keys.fmp&&!demo()?'<span class="mut">Ajoute une clé FMP (Réglages) pour afficher la description de l\'entreprise.</span>':'';
+  const ch=[[d.etf?'Type':'Secteur',d.etf?'ETF':[sec,ind].filter(Boolean).join(' · ')],['Pays',fp.country||pf.country],['Bourse',(pf.exch||'').replace(/NASDAQ NMS - GLOBAL MARKET/i,'Nasdaq').replace(/NEW YORK STOCK EXCHANGE, INC\./i,'NYSE')],['Capitalisation',pf.mcap?big(pf.mcap*1e6):''],['Employés',fp.emp?fmt(fp.emp,0):''],['En bourse depuis',(fp.ipo||pf.ipo||'').slice(0,4)],['Dirigeant',fp.ceo]].filter(z=>z[1]);
+  const web=fp.web||pf.web;
+  return`<div class="card about"><div class="abh">${logo&&/^https:\/\//.test(logo)?`<img src="${esc(logo)}" alt="" onerror="this.remove()">`:''}<div><b>${esc(nm)}</b>${ind?`<small>${esc(ind)}</small>`:''}</div></div>${txt?`<p>${txt}</p>`:''}${ch.length?`<div class="abc">${ch.map(([l,v])=>`<span><small>${l}</small>${esc(v)}</span>`).join('')}</div>`:''}${web&&/^https?:\/\//.test(web)?`<a href="${esc(web)}" target="_blank" rel="noopener">Site officiel →</a>`:''}</div>`}
+
 /* ---------- fiche d'une action (onglets) ---------- */
 const row=(l,k,v,c='')=>`<tr><td>${l}${k?ii(k):''}</td><td class="${c}">${v}</td></tr>`;
 function drawDetail(live){const el=$('#det');if(!sel||!D[sel]){el.innerHTML='<p class="mut">Ajoute une action à tes favoris pour commencer.</p>';return}
@@ -696,15 +723,16 @@ function drawDetail(live){const el=$('#det');if(!sel||!D[sel]){el.innerHTML='<p 
   if(d.err)h+=`<p class="err">${esc(d.err)}</p>`;
   const favBtn=isFav(sel)?`<button type="button" class="rm" data-rm="${esc(sel)}">Retirer ${esc(nm)} de mes ${cx?'cryptos':'favoris'}</button>`:`<button type="button" style="background:var(--acc);color:var(--on);border-color:var(--acc);justify-self:start;font-weight:600" data-addfav="${esc(sel)}">Ajouter ${esc(nm)} à mes favoris</button>`;
   if(!a){el.innerHTML=h+`<p class="mut">${d.loading?'Chargement de l\'historique… (Twelve Data gratuit : 8 actions par minute)':'Historique indisponible pour ce ticker.'}</p>`+favBtn;return}
-  const [k,vt,vs]=verdict(a.score),P=[['Tendance','tendance',a.T,30],['Élan','elan',a.M,25],cx?['Sentiment','sent',a.A,30]:['Analystes','analystes',a.A,30],['Projection','projection',a.F,15]];
+  const [k,vt,vs]=verdict(a.score),P=[['Tendance','tendance',a.T,30],['Élan','elan',a.M,25],cx?['Sentiment','sent',a.A,30]:d.etf?['Long terme','lt',a.A,30]:['Analystes','analystes',a.A,30],['Projection','projection',a.F,15]];
   const rc=a.rec,cols=[['sb','Achat fort','#0a7d3e'],['b','Achat','#3ca66a'],['h','Conserver','#8a8f9e'],['s','Vente','#e0705f'],['ss','Vente forte','#c4251c']];
   const ps=store.pos[sel]||{},al=store.alerts[sel]||{},o=plOf(sel),per=store.set.per,tg=d.tg,rf=reinf(sel),last=v=>v[v.length-1];
-  const nN=d.news&&d.news.length||0,DT=[['sum','Résumé'],['tech','Technique'],cx?['mkt','Marché']:['ana','Analystes'],['pos','Position'],['news','Actus'+(nN?' '+nN:'')]];
+  const nN=d.news&&d.news.length||0,DT=[['sum','Résumé'],['tech','Technique'],cx?['mkt','Marché']:['ana',d.etf?'Détails':'Analystes'],['pos','Position'],['news','Actus'+(nN?' '+nN:'')]];
   let t=store.set.dtab;if(cx&&t==='ana')t='mkt';if(!cx&&t==='mkt')t='ana';if(!DT.some(x=>x[0]===t))t='sum';const mk=d.mk||{};
   h+=`<div class="dtb" role="tablist" aria-label="Sections de la fiche">${DT.map(([id,l])=>`<button type="button" role="tab" data-dt="${id}" aria-selected="${id===t}">${l}</button>`).join('')}</div>`;
   const ed=a.ed?frDate(a.ed)+(d.earn&&d.earn.hour==='bmo'?' (avant ouverture)':d.earn&&d.earn.hour==='amc'?' (après clôture)':''):'—';
   if(t==='sum'){
     h+=`<div class="ic${icFull?' full':''}" id="ic"><div class="ich"><b id="icP"></b><span id="icC"></span><small id="icT"></small></div><svg id="cI" height="${icFull?Math.max(240,innerHeight-190):300}" role="img" aria-label="Graphique du cours, glisse le doigt pour lire les valeurs"></svg><div class="rng" role="group" aria-label="Période">${RNG.map(r=>`<button type="button" data-rng="${r}" aria-pressed="${r===icR}">${RL[r]}</button>`).join('')}<button type="button" class="x" id="bFull" aria-label="${icFull?'Réduire':'Agrandir'} le graphique">${icFull?'✕':'⤢'}</button></div></div>
+    ${aboutCard(sel)}
     ${(()=>{const e=a.entry,hot=a.score>=70&&e.v==='r',vt2=hot?'Bonne tendance, mais prix tendu':vt,vs2=hot?`Les signaux sont bons, mais l'action a déjà beaucoup monté : mieux vaut attendre un repli vers la zone d'achat (${usd(a.entryLo)} – ${usd(a.entryHi)}).`:a.score>=70&&e.v==='g'?'Bonne tendance et prix raisonnable : les signaux et le prix vont dans le même sens.':vs;
       return`<div class="verd ${hot?'o':k}"><div class="sc">${a.score}</div><div><h3>${vt2}${ii('score')}</h3><p>${vs2}</p><div class="ent"><span class="mut" style="font-size:14px">Prix d'entrée${ii('entry')}</span><span class="chip ${e.v}">${e.l}</span></div>${e.why.length?`<ul class="entw">${e.why.slice(0,4).map(([t,x])=>`<li class="${t<0?'m':''}">${esc(x)}</li>`).join('')}</ul>`:''}</div></div>`})()}
     <div class="card"><h3 class="s">Évolution du score${ii('hist')}</h3><svg id="cS" class="chart" height="120" role="img" aria-label="Évolution du score sur 3 mois"></svg><div class="shc" id="shc"></div></div>
@@ -848,7 +876,7 @@ let aiCtx='all',aiBusy=false;store.chat=store.chat||[];
 const aiQs=c=>{const n=disp(c);return c==='crypto'?['Résume mes cryptos','Quelle crypto renforcer en priorité ?','Que dit le sentiment du marché ?','Quels risques sur mes cryptos ?']:c==='all'?['Résume mon portefeuille','Quelle position renforcer en priorité ?','Quelles sont les meilleures opportunités ?','Quels sont les risques de mon portefeuille ?']:
   [store.pos[c]?`Dois-je renforcer ${n} ?`:`Est-ce un bon point d'entrée pour ${n} ?`,`Résume ${n} en 5 points`,`Quels sont les risques sur ${n} ?`,`Explique le score de ${n}`]};
 function ctxStock(x,cm){const d=D[x];if(!d)return`${disp(x)} : pas de données.`;const a=d.an,q=d.quote,ps=store.pos[x],o=plOf(x),rf=reinf(x),L=[],last=v=>v&&v[v.length-1];
-  L.push(`### ${disp(x)}${d.cx?' (cryptomonnaie)':''} — ${(d.prof&&d.prof.name)||''}${d.prof&&d.prof.sector?' ('+d.prof.sector+')':''}`);
+  L.push(`### ${disp(x)}${d.cx?' (cryptomonnaie)':d.etf?' (ETF)':''} — ${(d.prof&&d.prof.name)||''}${d.prof&&d.prof.sector?' ('+d.prof.sector+')':''}`);
   if(q)L.push(`Cours ${usd(q.c)}, variation du jour ${pct(q.pc?q.c/q.pc-1:null,2)}`);
   if(a){L.push(`Score d'opportunité de l'app ${a.score}/100 (${verdict(a.score)[1]}) : tendance ${a.T}/30, élan ${a.M}/25, analystes ${a.A}/30, projection ${a.F}/15`);
     L.push(`Prix d'entrée selon l'app : ${a.entry.l} (${a.entry.why.map(z=>z[1]).join(' ; ')||'aucun signal particulier'})`);
@@ -875,7 +903,8 @@ function ctxAll(noC){const rows=store.list.map(x=>{const d=D[x]||{},a=d.an,q=d.q
 function ctxMini(){const CX=store.clist.map(ck);const cxs=CX.length?' Cryptos : '+CX.map(x=>{const a=D[x]&&D[x].an,o=plOf(x);return`${disp(x)} ${a?a.score:'—'}/100${o?' (position '+pct(o.plp)+')':''}`}).join(', ')+'.':'';return ctxMini0()+cxs}
 function ctxMini0(){const P=store.list.map(plOf).filter(Boolean),v=P.reduce((x,o)=>x+o.v,0),c=P.reduce((x,o)=>x+o.cost,0);
   return`Favoris : ${store.list.map(x=>{const a=D[x]&&D[x].an,o=plOf(x);return`${x} ${a?a.score:'—'}/100${o?' (position '+pct(o.plp)+')':''}`}).join(', ')}. Portefeuille : ${P.length?`${usd(v)}, ${pct(c?v/c-1:null)}`:'aucune position'}.`}
-const sysPrompt=(c,cm)=>`Tu es l'assistant de l'app « Radar boursier ». Réponds en français, SIMPLEMENT et BRIÈVEMENT : 5 à 8 puces courtes au maximum (environ 120 mots), des mots simples, seulement les chiffres clés. Termine par une ligne « En bref : … ».
+const sysPrompt=(c,cm)=>c==='desc'?"Tu rédiges de courtes descriptions d'entreprises en français simple, en 2 phrases maximum, sans titre, sans puces et sans conseil d'investissement.":sysPrompt0(c,cm);
+const sysPrompt0=(c,cm)=>`Tu es l'assistant de l'app « Radar boursier ». Réponds en français, SIMPLEMENT et BRIÈVEMENT : 5 à 8 puces courtes au maximum (environ 120 mots), des mots simples, seulement les chiffres clés. Termine par une ligne « En bref : … ».
 Base-toi sur les DONNÉES ci-dessous et n'invente aucun chiffre. Pas d'ordre d'acheter ou de vendre : donne le pour, le contre et le niveau à surveiller. Si tu parles d'acheter, vendre ou renforcer, ajoute « Pas un conseil en investissement. »
 Date : ${new Date().toLocaleString('fr-BE')}. ${$('#mk').textContent}.
 DONNÉES :
@@ -1039,7 +1068,7 @@ $('#det').addEventListener('submit',e=>{const f=e.target;if(f.id!=='fTx'&&f.id!=
   toast(`${disp(sel)} : opération ajoutée${c.q?` · ${dec(+c.q.toFixed(8))} détenues à ${usd(c.pru)}`:''}`);draw()});
 $('#sSort').value=store.set.sort;$('#sSort').addEventListener('change',e=>{store.set.sort=e.target.value;save();drawList()});
 $('#fAdd').addEventListener('submit',async e=>{e.preventDefault();const raw=$('#iAdd').value.trim();if(!raw)return;let s=raw.toUpperCase();
-  if(!demo()){$('#iAdd').disabled=true;const r=await resolveTicker(raw);$('#iAdd').disabled=false;if(!r){note=offline?'Hors connexion : impossible d\'ajouter une action pour l\'instant':`Aucune action US trouvée pour « ${raw} »`;toast(note);status();return}if(r.symbol!==s)toast(`« ${raw} » → ${r.symbol} (${r.name||''})`);s=r.symbol}
+  if(!demo()){$('#iAdd').disabled=true;const r=await resolveTicker(raw);$('#iAdd').disabled=false;if(!r){note=offline?'Hors connexion : impossible d\'ajouter une action pour l\'instant':`Aucune action US trouvée pour « ${raw} »`;toast(note);status();return}if(r.symbol!==s)toast(`« ${raw} » → ${r.symbol} (${r.name||''})`);s=r.symbol;if(/etp|etf/i.test(r.type||'')){store.etfs=store.etfs||{};store.etfs[s]=1}}
   else if(!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(s))return;
   $('#iAdd').value='';if(!store.list.includes(s)){store.list.push(s);save();sub(s);load(s)}sel=s;draw()});
 $('#bRef').addEventListener('click',()=>{note='';if(demo())loadAll(true);else loadAll(true)});
@@ -1081,7 +1110,7 @@ $('#bEmbed').addEventListener('click',()=>{
   $('#embMsg').textContent='Fichier téléchargé : il contient tes clés, tes '+store.list.length+' favoris et tes positions.'});
 
 if(store.set.view==='c'){sel=store.set.selC||(store.clist[0]?ck(store.clist[0]):null)}
-market();prime();for(const x of UNIV)if(!store.list.includes(x)&&store.cache[x]&&!demo()){const c=store.cache[x],d=D[x]={};Object.assign(d,{met:c.met,quote:c.q,rec:c.rec,prof:c.prof,earn:c.earn,news:c.news,candles:c.candles,tg:c.tg,ov:c.ov});analyse(x)}
+market();prime();for(const x of UNIV)if(!store.list.includes(x)&&store.cache[x]&&!demo()){const c=store.cache[x],d=D[x]={};Object.assign(d,{fp:c.fp,etf:/etf|fund|etp/i.test(c.ttype||'')||!!(c.fp&&c.fp.etf)||!!(c.prof&&c.prof.etf),met:c.met,quote:c.q,rec:c.rec,prof:c.prof,earn:c.earn,news:c.news,candles:c.candles,tg:c.tg,ov:c.ov});analyse(x)}
 draw();connectWS();loadAll(false);schedule();
 setTimeout(()=>{const n=Object.keys(store.scanRes||{}).filter(x=>!store.list.includes(x)).length;if(!store.scanAt||Date.now()-store.scanAt>12*3600e3||n<UNIV.filter(x=>!store.list.includes(x)).length/2)scan()},demo()?1500:45000);
 }
