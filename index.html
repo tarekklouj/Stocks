@@ -68,6 +68,8 @@ aside form{display:flex;gap:8px;margin-bottom:12px}aside form button{background:
 .tp{display:grid;grid-template-columns:24px minmax(0,1fr) 56px;gap:8px;align-items:center;text-align:left;width:100%;padding:8px 10px;background:var(--bg);border:0;border-radius:12px}
 .tp .rk{font-weight:700;color:var(--acc);font-size:18px}.tp b{display:block}.tp small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #top3 p{margin:2px 0;font-size:13px}
+.allt{justify-self:start;min-height:38px;font-size:14px;background:var(--bg);border:0;border-radius:19px;padding:0 14px;font-weight:600;color:var(--acc)}
+.alll{display:flex;flex-direction:column;gap:6px;max-height:420px;overflow-y:auto;overscroll-behavior:contain;padding-right:2px;-webkit-overflow-scrolling:touch}.alll .tp{flex:none}
 .sec{font-size:24px;margin:6px 0 10px}
 body.vc .vs{display:none!important}body:not(.vc) .vcx{display:none!important}
 .vw{grid-column:1/-1;display:flex;gap:4px;background:rgba(0,0,0,.2);border-radius:12px;padding:4px;justify-self:start}
@@ -285,7 +287,7 @@ Sources : cours en temps réel, consensus des analystes, actualités et dates de
     <div class="grp"><label for="sEvery"><b>Actualisation automatique</b></label>
       <select id="sEvery"><option value="1">Toutes les minutes</option><option value="2">Toutes les 2 minutes</option><option value="5">Toutes les 5 minutes</option><option value="10">Toutes les 10 minutes</option><option value="15">Toutes les 15 minutes</option><option value="30">Toutes les 30 minutes</option><option value="60">Toutes les heures</option><option value="0">Jamais (bouton Actualiser seulement)</option></select>
       <small>Pendant la séance US, les cours restent en direct quel que soit ce réglage.</small></div>
-    <label class="sw"><input type="checkbox" id="cScore"><span class="tg" aria-hidden="true"></span><span>Me prévenir quand une action devient « Opportunité intéressante »</span></label>
+    <label class="sw"><input type="checkbox" id="cScore"><span class="tg" aria-hidden="true"></span><span>Me prévenir quand un de mes favoris devient « Opportunité intéressante »</span></label>
     <div class="grp"><b>Notifications</b><small id="notifMsg">Les alertes s'affichent quand l'app est ouverte. Sur iPhone, les notifications ne marchent que dans l'app installée sur l'écran d'accueil.</small><button type="button" id="bNotif">Activer les notifications</button></div>
     <p class="hint">Les alertes de prix se règlent dans la fiche de chaque action, rubrique « Ma position et mes alertes ».</p>
   </div>
@@ -321,7 +323,7 @@ const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='radar-bourse-v1';
-let store={keys:{fh:'',td:'',av:'',fmp:'',gem:'',groq:''},list:['AAPL','MSFT','NVDA','AMZN','GOOGL','META','TSLA'],cache:{},set:{every:5,sort:'score',per:126,alertScore:true},pos:{},alerts:{},clist:['BTC','ETH','XRP'],tx:{},sh:{}};
+let store={keys:{fh:'',td:'',av:'',fmp:'',gem:'',groq:''},list:['AAPL','MSFT','NVDA','AMZN','GOOGL','META','TSLA'],cache:{},set:{every:5,sort:'score',per:126,alertScore:false},pos:{},alerts:{},clist:['BTC','ETH','XRP'],tx:{},sh:{}};
 let CFG={};try{CFG=JSON.parse($('#cfg').textContent)||{}}catch(e){}
 if(CFG.list&&CFG.list.length)store.list=CFG.list;if(CFG.tx)store.tx=CFG.tx;if(CFG.clist)store.clist=CFG.clist;if(CFG.pos)store.pos=CFG.pos;if(CFG.set)Object.assign(store.set,CFG.set);
 const KC='radar-bourse-cache-v1',KB='radar-bourse-backup-v1';
@@ -345,6 +347,7 @@ for(const k in store.pos){if(!store.tx[k]||!store.tx[k].length)store.tx[k]=[{id:
 for(const k in store.tx)syncPos(k);
 if(!store.txSince){const sd=Object.values(store.sh||{}).flat().map(z=>z&&z[0]).filter(Boolean).sort()[0];store.txSince=sd&&sd<new Date().toLocaleDateString('en-CA')?sd:new Date().toLocaleDateString('en-CA')}
 const isCx=k=>typeof k==='string'&&k.startsWith('c:'),disp=k=>isCx(k)?k.slice(2):k,ck=x=>'c:'+x;
+if(!store.set.oppOff){store.set.alertScore=false;store.set.oppOff=1}
 const D={};let sel=store.list[0]||null,note='',lastRef=0;const dirty=new Set();
 const demo=()=>!(store.keys.fh&&store.keys.td);
 const fmt=(v,d=2)=>v==null||!isFinite(v)?'—':v.toLocaleString('fr-BE',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -569,7 +572,7 @@ function checkAlerts(s){const d=D[s],a=d.an;if(!a)return;const pst=d.lastSt;d.la
   if(al&&lp!=null){if(al.above&&lp<al.above&&p>=al.above){notify(`${disp(s)} a dépassé ${usd(al.above)}`,`Cours actuel ${usd(p)}`);delete al.above;save()}
     if(al.below&&lp>al.below&&p<=al.below){notify(`${disp(s)} est passé sous ${usd(al.below)}`,`Cours actuel ${usd(p)}`);delete al.below;save()}}
   const rf=reinf(s),rv=rf&&rf.v;if(rv==='g'&&d.prevRe&&d.prevRe!=='g')notify(`${disp(s)} : bon moment pour renforcer`,`Cours ${usd(p)} · ton prix d'achat ${usd(store.pos[s].p)}`);if(rv)d.prevRe=rv;
-  if(store.set.alertScore&&a.st.v!=='b'&&((d.prevScore!=null&&d.prevScore<70&&a.score>=70)||(d.prevSt==='b'&&a.score>=70)))notify(`${disp(s)} : opportunité intéressante`,`Score ${a.score}/100 à ${usd(p)}`)}
+  if(store.set.alertScore&&isFav(s)&&a.st.v!=='b'&&((d.prevScore!=null&&d.prevScore<70&&a.score>=70)||(d.prevSt==='b'&&a.score>=70)))notify(`${disp(s)} : opportunité intéressante`,`Score ${a.score}/100 à ${usd(p)}`)}
 const verdict=s=>s>=70?['g','Opportunité intéressante','Les signaux techniques, les analystes et la tendance vont dans le même sens.']:s>=50?['o','À surveiller','Signaux mitigés : attendre une confirmation avant d\'agir.']:['r','Pas d\'opportunité pour l\'instant','La majorité des signaux est défavorable.'];
 function reinf(s){const ps=store.pos[s],d=D[s],a=d&&d.an;if(!ps||!ps.q||!a)return null;
   const p=a.p,v200=a.s200[a.s200.length-1],v50=a.s50[a.s50.length-1],R=a.r[a.r.length-1],H=a.hist[a.hist.length-1],Hp=a.hist[a.hist.length-2],why=[],warn=[];let n=0;
@@ -821,9 +824,10 @@ function drawTop(){const el=$('#top3');if(!el)return;const R=store.scanRes||{};
   const best=cand.filter(x=>x.sc>=60).slice(0,3),good=true,nFree=UNIV.filter(x=>!store.list.includes(x)).length;
   const prog=scanSt.run?`Recherche en cours parmi ${scanSt.tot} grandes actions US : ${scanSt.done}/${scanSt.tot} (quotas gratuits, environ 8 par minute)…`:store.scanAt?`${cand.length} action${cand.length>1?'s':''} hors favoris analysée${cand.length>1?'s':''} sur ${nFree} · dernière recherche à ${hm(store.scanAt)}`:'';
   el.innerHTML=`<h3>Top opportunités</h3><p class="mut" style="margin-top:-2px">Hors de tes favoris, score d'au moins 60</p>${best.length?(best.length<3&&!scanSt.run&&cand.length>=nFree/2?`<p class="mut">Seulement ${best.length} action${best.length>1?'s':''} au-dessus de 60 aujourd'hui.</p>`:'')+best.map((x,i)=>`<button type="button" class="tp" data-top="${esc(x.s)}"><span class="rk">${i+1}</span><span><b>${esc(x.s)}</b><small>${esc(x.n)}${x.u!=null?' · potentiel '+pct(x.u):''}${x.st==='b'?' · court terme baissier':''}</small></span><span class="pw"><span class="pill ${x.sc>=70&&x.st!=='b'?'g':x.sc>=50?'o':''}">${x.sc}</span>${x.el?`<small class="pe ${x.e}">${x.el.toLowerCase()}</small>`:''}</span></button>`).join(''):`<p class="mut">${scanSt.run?'Premiers résultats dans quelques instants…':cand.length>=nFree/2?`Aucune action hors favoris n'atteint 60 pour l'instant (meilleur score : ${cand.length?cand[0].s+' '+cand[0].sc:'—'}). Le marché n'offre pas d'opportunité nette aujourd'hui selon les critères de l'app.`:'Lance la recherche pour découvrir des actions intéressantes hors de tes favoris.'}</p>`}
+  ${cand.length?`<button type="button" id="bAllT" class="allt" aria-expanded="${!!store.set.topAll}">${store.set.topAll?'Masquer la liste':`Voir les ${cand.length} actions analysées`}</button>${store.set.topAll?`<div class="alll" role="list">${cand.map((x,i)=>`<button type="button" class="tp" role="listitem" data-top="${esc(x.s)}"><span class="rk">${i+1}</span><span><b>${esc(x.s)}</b><small>${esc(x.n)}${x.u!=null?' · potentiel '+pct(x.u):''}${x.st==='b'?' · court terme baissier':''}</small></span><span class="pw"><span class="pill ${x.sc>=70&&x.st!=='b'?'g':x.sc>=50?'o':''}">${x.sc}</span>${x.el?`<small class="pe ${x.e}">${x.el.toLowerCase()}</small>`:''}</span></button>`).join('')}</div>`:''}`:''}
   <p class="mut">${esc(prog)}</p>${scanSt.run?'':`<button type="button" id="bScan">${store.scanAt?'Relancer la recherche':'Chercher 3 opportunités hors favoris'}</button>`}<p class="mut">Touche une action pour voir son analyse et l'ajouter à tes favoris. Classement automatique, pas un conseil d'investissement.</p>`}
 $('#pf').addEventListener('click',e=>{const b=e.target.closest('[data-top]');if(!b)return;sel=b.dataset.top;drawList();drawDetail();$('#det').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
-$('#top3').addEventListener('click',e=>{if(e.target.closest('#bScan')){scan();return}const b=e.target.closest('[data-top]');if(!b)return;sel=b.dataset.top;if(!D[sel]||!D[sel].an)load(sel,false);drawList();drawDetail();if(innerWidth<=860)$('#det').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+$('#top3').addEventListener('click',e=>{if(e.target.closest('#bScan')){scan();return}if(e.target.closest('#bAllT')){store.set.topAll=!store.set.topAll;save();drawTop();return}const b=e.target.closest('[data-top]');if(!b)return;sel=b.dataset.top;if(!D[sel]||!D[sel].an)load(sel,false);drawList();drawDetail();if(innerWidth<=860)$('#det').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 
 /* ---------- graphique de cours (style courtier) ---------- */
 const RNG=['1D','5D','1M','6M','YTD','1Y','5Y','ALL'],RL={'1D':'1J','5D':'5J','1M':'1M','6M':'6M',YTD:'YTD','1Y':'1A','5Y':'5A',ALL:'Tout'};
