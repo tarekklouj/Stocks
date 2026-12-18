@@ -344,6 +344,7 @@ function calcTx(L){let q=0,cost=0,real=0,div=0;const rs={};for(const t of [...(L
 function syncPos(k){const c=TXC[k]=calcTx(store.tx[k]);if(c.q>0)store.pos[k]={q:+c.q.toFixed(8),p:c.pru};else delete store.pos[k];if(!c.n)delete store.tx[k];return c}
 for(const k in store.pos){if(!store.tx[k]||!store.tx[k].length)store.tx[k]=[{id:1,k:'b',d:'',q:store.pos[k].q,p:store.pos[k].p,f:0}]}
 for(const k in store.tx)syncPos(k);
+if(!store.txSince){const sd=Object.values(store.sh||{}).flat().map(z=>z&&z[0]).filter(Boolean).sort()[0];store.txSince=sd&&sd<new Date().toLocaleDateString('en-CA')?sd:new Date().toLocaleDateString('en-CA')}
 const isCx=k=>typeof k==='string'&&k.startsWith('c:'),disp=k=>isCx(k)?k.slice(2):k,ck=x=>'c:'+x;
 const D={};let sel=store.list[0]||null,note='',lastRef=0;const dirty=new Set();
 const demo=()=>!(store.keys.fh&&store.keys.td);
@@ -609,22 +610,23 @@ addEventListener('offline',()=>{offline=true;status()});
 addEventListener('online',()=>{offline=false;status();if(!demo()){connectWS();loadAll(false)}});
 const PFM={};let pfScrub=false;
 function pfSeries(keys){const H=keys.filter(k=>store.tx[k]&&store.tx[k].length&&D[k]&&D[k].candles&&D[k].candles.length>1);if(!H.length)return[];
-  const sig=H.map(k=>k+':'+store.tx[k].map(t=>t.id+t.k+t.d+t.q+t.p).join(',')+':'+D[k].candles.length+D[k].candles[D[k].candles.length-1].t).join('|'),id=keys.join(',');let base;
+  const sig=(store.txSince||'')+'#'+H.map(k=>k+':'+store.tx[k].map(t=>t.id+t.k+t.d+t.q+t.p).join(',')+':'+D[k].candles.length+D[k].candles[D[k].candles.length-1].t).join('|'),id=keys.join(',');let base;
   if(PFM[id]&&PFM[id].sig===sig)base=PFM[id].base;else{const dates=[...new Set(H.flatMap(k=>D[k].candles.map(x=>x.t)))].sort(),und=H.some(k=>store.tx[k].some(t=>!t.d)),f0=H.flatMap(k=>store.tx[k].filter(t=>t.d).map(t=>t.d)).sort()[0];
-    const start=und||!f0?dates[Math.max(0,dates.length-261)]:f0,D2=dates.filter(x=>x>=start&&x<today()),ix={};base=[];
-    for(const dd of D2){let v=0,c=0;for(const k of H){const cd=D[k].candles;let j=ix[k]||0;while(j+1<cd.length&&cd[j+1].t<=dd)j++;ix[k]=j;if(cd[j].t>dd)continue;const st=calcTx(store.tx[k].filter(t=>(t.d||'')<=dd));if(st.q>0){v+=st.q*cd[j].c;c+=st.cost}}if(c>0||v>0)base.push({t:dd,v,c})}
+    const js=store.txSince||today(),start=[und?js:null,f0].filter(Boolean).sort()[0]||js,D2=dates.filter(x=>x>=start&&x<today()),ix={};base=[];
+    for(const dd of D2){let v=0,c=0;for(const k of H){const cd=D[k].candles;let j=ix[k]||0;while(j+1<cd.length&&cd[j+1].t<=dd)j++;ix[k]=j;if(cd[j].t>dd)continue;const st=calcTx(store.tx[k].filter(t=>(t.d||js)<=dd));if(st.q>0){v+=st.q*cd[j].c;c+=st.cost}}if(c>0||v>0)base.push({t:dd,v,c})}
     PFM[id]={sig,base}}
   let v=0,c=0;for(const k of H){const o=plOf(k);if(o){v+=o.v;c+=o.cost}}return v>0?[...base,{t:today(),v,c}]:base}
 function pfChart(keys,id){const S=document.getElementById(id),Hd=document.getElementById(id+'H');if(!S)return;const all=pfSeries(keys),N={'1M':22,'3M':66,'6M':130,'1A':260,'Tout':1e9}[store.set.pfr||'6M']||130,P=all.slice(-N-1);
   const W=S.clientWidth||320,Ht=130,top=8,bot=18,X=k=>k/Math.max(1,P.length-1)*(W-4)+2;S.setAttribute('viewBox',`0 0 ${W} ${Ht}`);
-  if(P.length<2){S.innerHTML=`<text x="${W/2}" y="65" text-anchor="middle" fill="var(--mut)" font-size="12">Ajoute des achats datés pour voir l'évolution</text>`;Hd.textContent='';return}
+  const und=keys.some(k=>(store.tx[k]||[]).some(t=>!t.d)),note=und?`Courbe suivie depuis le ${frDate(store.txSince||today())}. Pour voir l'historique réel, indique la vraie date de tes achats (onglet Position de chaque action).`:'';
+  if(P.length<2){S.innerHTML=`<text x="${W/2}" y="60" text-anchor="middle" fill="var(--mut)" font-size="12">La courbe se construit jour après jour</text><text x="${W/2}" y="78" text-anchor="middle" fill="var(--mut)" font-size="12">depuis le ${frDate(store.txSince||today())}</text>`;Hd.textContent=note;return}
   const vs=P.flatMap(z=>[z.v,z.c]),mx=Math.max(...vs),mn=Math.min(...vs),pd=(mx-mn)*.08||mx*.02,y0=mn-pd,y1=mx+pd,Y=v=>top+(y1-v)/(y1-y0)*(Ht-top-bot);
   const L=P.at(-1),up=L.v>=L.c,col=up?'var(--up)':'var(--dn)',ln=P.map((z,k)=>(k?'L':'M')+X(k).toFixed(1)+','+Y(z.v).toFixed(1)).join(''),cl=P.map((z,k)=>(k?'L':'M')+X(k).toFixed(1)+','+Y(z.c).toFixed(1)).join('');
   S.innerHTML=`<defs><linearGradient id="${id}G" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".25"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
     <path d="${ln}L${X(P.length-1)},${Ht-bot}L${X(0)},${Ht-bot}Z" fill="url(#${id}G)"/><path d="${cl}" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="4 4"/><path d="${ln}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/>
     <text x="2" y="${Ht-4}" font-size="11" fill="var(--mut)">${frDate(P[0].t).slice(0,5)}</text><text x="${W-2}" y="${Ht-4}" font-size="11" fill="var(--mut)" text-anchor="end">aujourd'hui</text>
     <g id="${id}S" style="display:none"><line id="${id}L" y1="${top}" y2="${Ht-bot}" stroke="var(--ink)" opacity=".4"/><circle id="${id}D" r="4.5" fill="${col}" stroke="var(--card)" stroke-width="2"/></g>`;
-  const hd=k=>{const z=P[k??P.length-1],pl=z.v-z.c,f=P[0],chg=z.v-f.v;Hd.innerHTML=k==null?`Sur la période : <span class="${cls(chg)}">${sgn(chg)}</span> · latent <span class="${cls(pl)}">${sgn(pl)} (${pct(z.c?z.v/z.c-1:null)})</span>`:`${frDate(z.t)} · valeur <b>${usd(z.v)}</b> · coût ${usd(z.c)} · <span class="${cls(pl)}">${pct(z.c?z.v/z.c-1:null)}</span>`};hd(null);
+  const hd=k=>{const z=P[k??P.length-1],pl=z.v-z.c,f=P[0],chg=z.v-f.v;Hd.innerHTML=k==null?`Depuis le ${frDate(P[0].t)} : <span class="${cls(chg)}">${sgn(chg)}</span> · latent <span class="${cls(pl)}">${sgn(pl)} (${pct(z.c?z.v/z.c-1:null)})</span>${note?`<br><span style="font-size:12px">${esc(note)}</span>`:''}`:`${frDate(z.t)} · valeur <b>${usd(z.v)}</b> · coût ${usd(z.c)} · <span class="${cls(pl)}">${pct(z.c?z.v/z.c-1:null)}</span>`};hd(null);
   const mv=ev=>{const r=S.getBoundingClientRect(),x=(ev.clientX-r.left)*W/r.width;let k=Math.round((x-2)/(W-4)*(P.length-1));k=Math.max(0,Math.min(P.length-1,k));pfScrub=true;const g=document.getElementById(id+'S');g.style.display='';
     document.getElementById(id+'L').setAttribute('x1',X(k));document.getElementById(id+'L').setAttribute('x2',X(k));document.getElementById(id+'D').setAttribute('cx',X(k));document.getElementById(id+'D').setAttribute('cy',Y(P[k].v));hd(k)};
   const end=()=>{pfScrub=false;const g=document.getElementById(id+'S');if(g)g.style.display='none';hd(null)};
